@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Panduan Digital – Maritime Watch Learning Puskodal Koarmada I</title>
+
+  <!-- Tailwind CSS (Fallback CSS internal juga disediakan untuk mode offline) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: { 950: '#040b16', 900: '#0a1628', 800: '#102340', 700: '#1a365d' },
+              ocean: '#0284c7',
+              cyanGlow: '#00e5ff'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. BASE & DESIGN TOKENS (OFFLINE-SAFE & RESPONSIVE)
+    ====================================================================== */
+    :root {
+      --bg-deep: #040b16;
+      --bg-panel: #0a1628;
+      --bg-card: #102340;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --cyan: #00e5ff;
+      --ocean: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040b16; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+
+    /* Glass & Surface Helpers */
+    .glass-panel {
+      background: rgba(10, 22, 40, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.16);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 35, 64, 0.92), rgba(10, 22, 40, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 229, 255, 0.38);
+      box-shadow: 0 10px 26px -10px rgba(0, 229, 255, 0.2);
+    }
+
+    /* =====================================================================
+       2. ANIMATIONS (COVER, WAVES, RADAR, TRANSITIONS)
+    ====================================================================== */
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes chapterFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-radar { animation: radarSweep 5s linear infinite; transform-origin: center; }
+    .anim-wave { animation: waveSlide 12s linear infinite; }
+    .anim-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .anim-pulse-dot { animation: pulseSoft 2.2s ease-in-out infinite; }
+    .chapter-enter { animation: chapterFadeIn 0.35s ease-out both; }
+
+    /* Cover Opening Transition */
+    #book-cover {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+    #book-cover.cover-exit {
+      transform: translateY(-30px) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Maritime Grid Background */
+    .maritime-grid {
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Reduce Animation Mode */
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Presentation Mode Styling */
+    body.presentation-mode #book-sidebar,
+    body.presentation-mode #mobile-bottom-nav,
+    body.presentation-mode #book-footer {
+      display: none !important;
+    }
+    body.presentation-mode #book-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-top: 1.5rem;
+    }
+
+    /* Interactive Hotspot Pulse */
+    .hotspot-btn {
+      position: relative;
+      cursor: pointer;
+    }
+    .hotspot-btn::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #00e5ff;
+      opacity: 0.6;
+      animation: pulseSoft 2s infinite;
+    }
+
+    /* =====================================================================
+       3. PRINT MODE CSS (EXPORT PDF RAMAH TINTA)
+    ====================================================================== */
+    #print-all-container { display: none; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+      #book-cover, #book-shell, #loading-overlay, #toast-container, #custom-modal, .no-print {
+        display: none !important;
+      }
+      #print-all-container {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0;
+      }
+      .print-page-break { page-break-before: always; }
+      .print-box {
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+      th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; font-size: 9.5pt; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION & CUSTOM MODAL (NO alert/confirm)
+  ====================================================================== -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <div id="custom-modal" class="no-print fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 border border-cyan-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-base font-bold text-white">Informasi</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg" aria-label="Tutup Modal">✕</button>
+      </div>
+      <div id="modal-body" class="text-xs sm:text-sm text-slate-300 space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
+      <div id="modal-footer" class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-ocean hover:bg-sky-500 text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BRIEF BOOK-OPENING TRANSITION OVERLAY
+  ====================================================================== -->
+  <div id="loading-overlay" class="no-print fixed inset-0 z-[105] hidden bg-navy-950/95 flex-col items-center justify-center">
+    <div class="relative w-24 h-24 rounded-full border border-cyan-400/40 flex items-center justify-center mb-4 overflow-hidden">
+      <div class="absolute inset-0 anim-radar" style="background: conic-gradient(from 0deg, rgba(0,229,255,0.6) 0deg, transparent 80deg);"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 z-10"></div>
+    </div>
+    <div class="text-xs font-mono tracking-widest text-cyan-300">MEMBUKA BUKU PANDUAN DIGITAL...</div>
+  </div>
+
+  <!-- =====================================================================
+       SECTION A: COVER DIGITAL SPEKTAKULER
+  ====================================================================== -->
+  <section id="book-cover" class="min-h-screen relative overflow-hidden bg-navy-950 maritime-grid flex flex-col justify-between p-5 sm:p-8 lg:p-12">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 18% 22%, rgba(2,132,199,0.28), transparent 45%), radial-gradient(circle at 82% 72%, rgba(0,229,255,0.18), transparent 42%);"></div>
+
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <circle cx="140" cy="110" r="2.2" fill="#00e5ff" class="anim-pulse-dot" />
+      <circle cx="320" cy="190" r="1.8" fill="#38bdf8" class="anim-pulse-dot" style="animation-delay:0.5s" />
+      <circle cx="880" cy="120" r="2.5" fill="#00e5ff" class="anim-pulse-dot" style="animation-delay:0.9s" />
+      <circle cx="1040" cy="240" r="2" fill="#f59e0b" class="anim-pulse-dot" style="animation-delay:1.3s" />
+      <circle cx="650" cy="95" r="1.7" fill="#38bdf8" class="anim-pulse-dot" style="animation-delay:1.6s" />
+      <line x1="140" y1="110" x2="320" y2="190" stroke="#00e5ff" stroke-opacity="0.15" stroke-dasharray="4 4" />
+      <line x1="880" y1="120" x2="1040" y2="240" stroke="#00e5ff" stroke-opacity="0.15" stroke-dasharray="4 4" />
+    </svg>
+
+    <header class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-navy-900/90 border border-cyan-400/30 text-[11px] font-mono text-cyan-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 anim-pulse-dot"></span>
+        MARITIME DIGITAL TRAINING • EDISI INTERAKTIF
+      </div>
+      <button onclick="toggleReduceMotion()" id="cover-anim-btn" class="px-3.5 py-1.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+        Matikan Animasi (Reduce Motion)
+      </button>
+    </header>
+
+    <div class="relative z-10 max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-8">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-navy-900 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_25px_rgba(0,229,255,0.22)] shrink-0">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+              <circle cx="32" cy="32" r="27" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.45"/>
+              <circle cx="32" cy="32" r="18" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <path d="M32 5V13M32 51V59M5 32H13M51 32H59" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M32 32L47 17" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M32 14L36 28L32 32L28 28L32 14Z" fill="#f59e0b"/>
+              <path d="M12 44C17 40 22 40 27 44C32 48 37 48 42 44C47 40 50 40 52 42" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="3" fill="#00e5ff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-mono text-cyan-400 tracking-widest">BUKU PANDUAN DIGITAL INTERAKTIF</div>
+            <div class="text-xs text-slate-400">Edisi Pembelajaran Mandiri & Orientasi Prajurit</div>
+          </div>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          BUKU PANDUAN PENGGUNAAN APLIKASI
+          <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-emerald-300 mt-1">
+            MARITIME WATCH LEARNING
+          </span>
+          <span class="block text-lg sm:text-2xl font-mono text-amber-300 mt-2 tracking-wider">
+            PUSKODAL KOARMADA I
+          </span>
+        </h1>
+
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+          <em>Panduan Digital Pembelajaran, Simulasi Monitoring Maritim, Pengaduan Darurat, Hukum Maritim dan Evaluasi Kompetensi Prajurit.</em>
+        </p>
+
+        <div class="p-3.5 rounded-2xl bg-navy-900/85 border-l-4 border-cyan-400 inline-block">
+          <div class="text-xs sm:text-sm font-mono font-bold text-cyan-200">"Cermat Mengamati, Cepat Melaporkan, Tepat Bertindak."</div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="openBook('bab-1')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-ocean to-cyan-400 hover:from-sky-500 hover:to-cyan-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-cyan-500/25 transition">
+            BUKA BUKU →
+          </button>
+          <button onclick="openBook('demo-4hari')" class="px-5 py-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm transition">
+            MULAI DEMO 4 HARI
+          </button>
+          <button onclick="openBook('toc')" class="px-5 py-3.5 rounded-2xl bg-navy-900/90 hover:bg-navy-800 border border-cyan-400/35 text-cyan-200 font-bold text-xs sm:text-sm transition">
+            DAFTAR ISI (20 BAB)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 max-w-xl text-center">
+          <div class="p-2.5 rounded-xl bg-navy-900/80 border border-slate-800"><div class="text-base font-mono font-bold text-cyan-300">20</div><div class="text-[10px] text-slate-400">Bab Lengkap</div></div>
+          <div class="p-2.5 rounded-xl bg-navy-900/80 border border-slate-800"><div class="text-base font-mono font-bold text-emerald-300">100%</div><div class="text-[10px] text-slate-400">Mandiri / Offline</div></div>
+          <div class="p-2.5 rounded-xl bg-navy-900/80 border border-slate-800"><div class="text-base font-mono font-bold text-amber-300">4 Hari</div><div class="text-[10px] text-slate-400">Storyboard Demo</div></div>
+          <div class="p-2.5 rounded-xl bg-navy-900/80 border border-slate-800"><div class="text-base font-mono font-bold text-sky-300">5 Mode</div><div class="text-[10px] text-slate-400">Baca s.d. Cetak</div></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border border-cyan-400/35 bg-navy-900/75 flex items-center justify-center shadow-[0_0_55px_rgba(0,229,255,0.18)] overflow-hidden">
+          <div class="absolute inset-6 rounded-full border border-cyan-400/20"></div>
+          <div class="absolute inset-14 rounded-full border border-cyan-400/20 border-dashed"></div>
+          <div class="absolute inset-24 rounded-full border border-cyan-400/25"></div>
+          <div class="absolute inset-x-0 h-px bg-cyan-400/15"></div>
+          <div class="absolute inset-y-0 w-px bg-cyan-400/15"></div>
+          <div class="absolute inset-0 anim-radar" style="background: conic-gradient(from 0deg, rgba(0,229,255,0.42) 0deg, rgba(0,229,255,0.0) 75deg, transparent 360deg);"></div>
+          <div class="absolute top-14 left-20 w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#00e5ff] anim-pulse-dot"></div>
+          <div class="absolute bottom-20 right-16 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b] anim-pulse-dot" style="animation-delay:0.8s"></div>
+          <div class="absolute top-28 right-12 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981] anim-pulse-dot" style="animation-delay:1.4s"></div>
+
+          <div class="relative z-10 anim-float text-center px-4">
+            <svg viewBox="0 0 220 75" class="w-44 sm:w-52 mx-auto drop-shadow-[0_0_12px_rgba(0,229,255,0.45)]" fill="none">
+              <path d="M18 52L36 62H184L204 46H154L142 30H112L102 18H86V30H58L46 46H18V52Z" fill="#0284c7" fill-opacity="0.45" stroke="#00e5ff" stroke-width="2"/>
+              <line x1="94" y1="18" x2="94" y2="6" stroke="#f59e0b" stroke-width="2"/>
+              <circle cx="94" cy="6" r="2.5" fill="#f59e0b"/>
+              <path d="M12 66C36 60 60 60 84 66C108 72 132 72 156 66C180 60 198 60 212 64" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="text-[10px] font-mono text-cyan-300 mt-1">VISUALISASI EDUKATIF MARITIM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div>Ditujukan untuk: Prajurit Baru • Peserta Orientasi • Instruktur • Pembina • Administrator</div>
+      <div class="font-mono text-cyan-400/80">Logo bersifat ilustratif digital (bukan lambang resmi TNI AL)</div>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0 h-14 overflow-hidden pointer-events-none opacity-30">
+      <svg class="w-[200%] h-full anim-wave" viewBox="0 0 1200 80" preserveAspectRatio="none">
+        <path d="M0 40 Q 75 10, 150 40 T 300 40 T 450 40 T 600 40 T 750 40 T 900 40 T 1050 40 T 1200 40 V80 H0 Z" fill="#0284c7" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION B: MAIN DIGITAL BOOK SHELL (DESKTOP & MOBILE)
+  ====================================================================== -->
+  <div id="book-shell" class="hidden min-h-screen flex flex-col lg:flex-row bg-navy-950">
+
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="book-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 bg-navy-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <button onclick="backToCover()" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-navy-950 border border-cyan-400/40 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none">
+              <circle cx="20" cy="20" r="16" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.5"/>
+              <path d="M20 20L30 10" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="20" cy="20" r="2.5" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="text-xs font-extrabold text-white group-hover:text-cyan-300">BUKU PANDUAN MWL</div>
+            <div class="text-[10px] font-mono text-cyan-400">PUSKODAL KOARMADA I</div>
+          </div>
+        </button>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white" aria-label="Tutup Menu">✕</button>
+      </div>
+
+      <div class="px-4 py-3 border-b border-slate-800 bg-navy-950/60">
+        <div class="flex items-center justify-between text-[11px] mb-1.5">
+          <span class="font-mono text-slate-400">PROGRES MEMBACA</span>
+          <span id="sidebar-progress-text" class="font-mono font-bold text-cyan-300">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-navy-800 overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-ocean to-cyan-400 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div class="text-[10px] text-slate-500 mt-1">Disimpan lokal di browser perangkat ini saja.</div>
+      </div>
+
+      <div class="p-3 border-b border-slate-800">
+        <input id="book-search-input" oninput="handleBookSearch(this.value)" type="search" placeholder="Cari kata dalam isi buku..." class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        <div id="search-results-box" class="hidden mt-2 max-h-48 overflow-y-auto space-y-1"></div>
+      </div>
+
+      <div class="px-3 pt-2 flex gap-1.5 text-[11px]">
+        <button onclick="setSidebarFilter('all')" id="filter-all-btn" class="flex-1 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold">Semua</button>
+        <button onclick="setSidebarFilter('bookmarked')" id="filter-bm-btn" class="flex-1 py-1.5 rounded-lg bg-navy-800 text-slate-400 hover:text-white">Bookmark (<span id="bm-count">0</span>)</button>
+      </div>
+
+      <nav id="sidebar-toc-list" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></nav>
+    </aside>
+
+    <!-- RIGHT MAIN COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+      <header class="sticky top-0 z-30 glass-panel border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden px-2.5 py-2 rounded-xl bg-navy-800 text-cyan-300 text-xs font-bold">☰ Daftar Isi</button>
+          <button onclick="backToCover()" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-xs font-semibold" title="Kembali ke Cover">Home</button>
+          <div class="min-w-0">
+            <div id="topbar-chapter-label" class="text-[10px] font-mono text-cyan-400 truncate">BUKU PANDUAN DIGITAL</div>
+            <h2 id="topbar-chapter-title" class="text-xs sm:text-sm font-bold text-white truncate">Daftar Isi</h2>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="mode-selector" onchange="switchBookMode(this.value)" aria-label="Pilih Mode Buku" class="px-2.5 py-1.5 rounded-xl bg-navy-900 border border-slate-700 text-[11px] font-semibold text-cyan-300">
+            <option value="reading">Mode: Reading</option>
+            <option value="demo">Mode: Demonstration</option>
+            <option value="simulation">Mode: Simulation</option>
+            <option value="presentation">Mode: Presentation</option>
+            <option value="print">Mode: Print / PDF</option>
+          </select>
+
+          <button onclick="toggleBookmarkCurrent()" id="bookmark-btn" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-[11px] text-amber-300 font-semibold" title="Tandai Bab">☆ Bookmark</button>
+          <button onclick="toggleReduceMotion()" id="topbar-anim-btn" class="hidden md:inline-flex px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-[11px] text-slate-300">Animasi: ON</button>
+          <button onclick="toggleFullscreen()" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-[11px] text-slate-300" title="Layar Penuh">⛶</button>
+          <button onclick="triggerPrintBook()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">🖨 Print PDF</button>
+        </div>
+      </header>
+
+      <div id="presentation-bar" class="hidden bg-amber-500/15 border-b border-amber-400/30 px-4 py-2 flex items-center justify-between text-xs text-amber-200">
+        <span><strong>MODE PRESENTASI AKTIF:</strong> Gunakan tombol Panah Kiri/Kanan pada keyboard atau tombol navigasi di bawah.</span>
+        <button onclick="switchBookMode('reading')" class="px-3 py-1 rounded-lg bg-amber-500 text-navy-950 font-bold text-[11px]">Keluar Presentasi</button>
+      </div>
+
+      <main id="book-main" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto">
+        <div id="chapter-viewport" class="chapter-enter"></div>
+
+        <div id="chapter-nav-bar" class="mt-8 pt-5 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="goPrevSection()" id="btn-prev-sec" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-slate-700 text-xs font-bold text-slate-200 disabled:opacity-40">← Sebelumnya</button>
+          <div id="page-indicator" class="text-[11px] font-mono text-slate-400 text-center">Halaman 1 / 24</div>
+          <button onclick="goNextSection()" id="btn-next-sec" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-ocean to-cyan-500 hover:from-sky-500 hover:to-cyan-400 text-navy-950 text-xs font-extrabold disabled:opacity-40">Selanjutnya →</button>
+        </div>
+      </main>
+
+      <footer id="book-footer" class="px-6 py-4 border-t border-slate-800/80 text-center text-[11px] text-slate-500">
+        Buku Panduan Digital Interaktif <strong>MARITIME WATCH LEARNING – PUSKODAL KOARMADA I</strong> • "Cermat Mengamati, Cepat Melaporkan, Tepat Bertindak."
+      </footer>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 glass-panel border-t border-slate-800 flex items-center justify-around py-2 px-1 text-[10px]">
+      <button onclick="goPrevSection()" class="flex flex-col items-center text-slate-300 hover:text-cyan-300 px-2"><span>◀</span><span>Prev</span></button>
+      <button onclick="toggleSidebar(true)" class="flex flex-col items-center text-slate-300 hover:text-cyan-300 px-2"><span>☰</span><span>Daftar Isi</span></button>
+      <button onclick="openSection('demo-4hari')" class="flex flex-col items-center text-amber-300 font-bold px-2"><span>▶</span><span>Demo</span></button>
+      <button onclick="openSection('bab-19')" class="flex flex-col items-center text-emerald-300 font-bold px-2"><span>✓</span><span>Kuis</span></button>
+      <button onclick="goNextSection()" class="flex flex-col items-center text-cyan-300 font-bold px-2"><span>▶</span><span>Next</span></button>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       SECTION C: PRINTABLE FULL-BOOK CONTAINER
+  ====================================================================== -->
+  <div id="print-all-container"></div>
+
+  <!-- =====================================================================
+       SECTION D: INTERNAL JAVASCRIPT ENGINE (100% STANDALONE / OFFLINE)
+  ====================================================================== -->
+  <script>
+    // =====================================================================
+    // 1. BOOK STATE & LOCAL STORAGE
+    // =====================================================================
+    const STORAGE_KEY = 'mwl_ebook_puskodal_progress_v2';
+    const BookState = {
+      currentId: 'toc',
+      readIds: [],
+      bookmarks: [],
+      sidebarFilter: 'all',
+      reduceMotion: false,
+      mode: 'reading',
+      radarRunning: false,
+      radarTimer: null,
+      demo4DayTimer: null,
+      loginDemoTimer: null,
+      demoExamTimer: null
+    };
+
+    function loadBookProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.readIds)) BookState.readIds = parsed.readIds;
+        if (Array.isArray(parsed.bookmarks)) BookState.bookmarks = parsed.bookmarks;
+      } catch (e) {
+        console.warn('Gagal memuat progres lokal:', e.message);
+      }
+    }
+
+    function saveBookProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          readIds: BookState.readIds,
+          bookmarks: BookState.bookmarks
+        }));
+      } catch (e) {
+        console.warn('Gagal menyimpan progres lokal:', e.message);
+      }
+    }
+
+    // =====================================================================
+    // 2. UI HELPERS (TOAST, MODAL, ESCAPE)
+    // =====================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        info: 'border-cyan-400/50 bg-navy-900/95 text-cyan-200',
+        success: 'border-emerald-400/50 bg-navy-900/95 text-emerald-200',
+        warning: 'border-amber-400/50 bg-navy-900/95 text-amber-200',
+        error: 'border-red-400/50 bg-navy-900/95 text-red-200'
+      };
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-opacity duration-300 ' + (styles[type] || styles.info);
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(function() {
+        el.style.opacity = '0';
+        setTimeout(function() { el.remove(); }, 300);
+      }, 3200);
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function chapterHeader(badge, title, subtitle) {
+      return `
+        <div class="mb-6 pb-4 border-b border-slate-800">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-mono font-bold text-cyan-300 mb-2">${badge}</div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${title}</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // 3. BOOK SECTIONS CATALOG (24 SECTIONS: TOC + 20 BAB + DEMO + GLOSARIUM + PENUTUP)
+    // =====================================================================
+    const BOOK_SECTIONS = [
+      { id: 'toc', num: 'INDEX', icon: '📑', title: 'Daftar Isi, Gambar & Tabel', summary: 'Navigasi cepat seluruh 20 bab, daftar gambar, dan daftar tabel.', keywords: 'daftar isi gambar tabel indeks' },
+      { id: 'bab-1', num: 'BAB 1', icon: '📘', title: 'Kata Pengantar', summary: 'Tujuan penyusunan buku panduan serta nilai disiplin dan keamanan informasi.', keywords: 'kata pengantar disiplin ketelitian etika keamanan' },
+      { id: 'bab-2', num: 'BAB 2', icon: '🌐', title: 'Latar Belakang', summary: 'Transformasi pembelajaran digital dan urgensi orientasi monitoring maritim.', keywords: 'latar belakang digitalisasi orientasi monitoring verifikasi' },
+      { id: 'bab-3', num: 'BAB 3', icon: '🎯', title: 'Tujuan dan Manfaat Aplikasi', summary: 'Tabel manfaat bagi peserta, instruktur, dan satuan kerja beserta animasi.', keywords: 'tujuan manfaat peserta instruktur satuan kerja' },
+      { id: 'bab-4', num: 'BAB 4', icon: '🖥️', title: 'Pengenalan Maritime Watch Learning', summary: 'Struktur menu utama dan mockup demonstrasi tampilan dashboard.', keywords: 'pengenalan aplikasi struktur menu mockup' },
+      { id: 'bab-5', num: 'BAB 5', icon: '🔐', title: 'Panduan Login (Demo Animasi)', summary: 'Demonstrasi 7 langkah proses login akun pelatihan dengan animasi.', keywords: 'login akun username password demo animasi' },
+      { id: 'bab-6', num: 'BAB 6', icon: '📊', title: 'Panduan Dashboard (Walkthrough)', summary: 'Dashboard ilustratif ber-hotspot dan walkthrough 7 langkah.', keywords: 'dashboard hotspot walkthrough profil progres' },
+      { id: 'bab-7', num: 'BAB 7', icon: '🎓', title: 'Learning Center (Simulasi Alur)', summary: 'Cara mengakses 10 level LMS, membaca materi, dan mengerjakan kuis.', keywords: 'learning center lms modul kuis materi' },
+      { id: 'bab-8', num: 'BAB 8', icon: '🗺️', title: 'Peta Maritim Simulasi (SVG)', summary: 'Peta laut ilustratif offline dengan simbol kapal yang dapat diklik.', keywords: 'peta maritim simulasi kapal pelabuhan legenda svg' },
+      { id: 'bab-9', num: 'BAB 9', icon: '📡', title: 'Animasi Radar (Canvas)', summary: 'Visualisasi radar edukatif dengan kontrol Start, Pause, dan Reset.', keywords: 'radar sweep target canvas animasi edukatif' },
+      { id: 'bab-10', num: 'BAB 10', icon: '⚠️', title: 'Monitoring Anomali Kapal', summary: 'Perbedaan indikasi vs bukti dan demo kasus data kapal tidak lengkap.', keywords: 'anomali indikasi bukti verifikasi klarifikasi' },
+      { id: 'bab-11', num: 'BAB 11', icon: '🚢', title: 'AIS Learning & Kuis 5 Soal', summary: 'Parameter MMSI, IMO, SOG, COG, keterbatasan AIS, dan kuis interaktif.', keywords: 'ais mmsi imo sog cog navigasi kuis' },
+      { id: 'bab-12', num: 'BAB 12', icon: '⚓', title: 'KRI Knowledge Center', summary: 'Pengenalan 9 kategori kapal berdasarkan referensi publik edukatif.', keywords: 'kri fregat korvet patroli angkut survei rumah sakit' },
+      { id: 'bab-13', num: 'BAB 13', icon: '📝', title: 'Pencatatan dan Pelaporan', summary: 'Perbandingan laporan baik vs buruk dan form demo pelaporan.', keywords: 'pencatatan pelaporan form objektif kronologis' },
+      { id: 'bab-14', num: 'BAB 14', icon: '🚨', title: 'Emergency Response', summary: 'Alur animasi penanganan darurat dan formulir demonstrasi.', keywords: 'emergency darurat kebakaran tenggelam mob tumpahan minyak' },
+      { id: 'bab-15', num: 'BAB 15', icon: '☎️', title: 'Hotline Rescue Directory', summary: 'Direktori kontak penyelamat nasional (BASARNAS 115) dan panduan daerah.', keywords: 'hotline basarnas 115 polairud 110 vts syahbandar' },
+      { id: 'bab-16', num: 'BAB 16', icon: '⚖️', title: 'Hukum Maritim', summary: 'Tabel referensi UU Pelayaran (17/2008, 6/2023, 66/2024) dan UU SAR.', keywords: 'hukum maritim pelayaran uu 17 2008 66 2024 jdih' },
+      { id: 'bab-17', num: 'BAB 17', icon: '🤖', title: 'AI Training Assistant (Demo Lokal)', summary: 'Simulasi chat tutor berbasis basis pengetahuan buku offline.', keywords: 'ai tutor assistant chat demo lokal' },
+      { id: 'bab-18', num: 'BAB 18', icon: '🧭', title: 'Virtual Training (Simulasi Kasus)', summary: 'Latihan keputusan administratif untuk informasi kapal tidak lengkap.', keywords: 'virtual training skenario kasus skor' },
+      { id: 'bab-19', num: 'BAB 19', icon: '🏆', title: 'Ujian, Progres & Sertifikat (Kuis 10 Soal)', summary: 'Timer demo, kuis evaluasi 10 soal teracak, dan pratinjau sertifikat.', keywords: 'ujian evaluasi kuis 10 soal timer sertifikat' },
+      { id: 'bab-20', num: 'BAB 20', icon: '👨‍🏫', title: 'Panduan Instruktur, Pembina & Admin', summary: 'Peran pengelolaan pelatihan, pembinaan, dan administrasi sistem.', keywords: 'instruktur pembina admin bekti eko zulvikar wahyu rbac' },
+      { id: 'demo-4hari', num: 'DEMO', icon: '🎬', title: 'Demonstrasi Utuh 4 Hari (Storyboard)', summary: 'Storyboard animasi penggunaan aplikasi dari Hari 1 hingga Hari 4.', keywords: 'storyboard demo 4 hari orientasi evaluasi' },
+      { id: 'glosarium', num: 'KAMUS', icon: '📖', title: 'Glosarium Interaktif (20 Istilah)', summary: 'Kamus istilah maritim, AIS, SAR, dan LMS dengan fitur pencarian.', keywords: 'glosarium kamus istilah puskodal msa ais sar' },
+      { id: 'penutup', num: 'AKHIR', icon: '✅', title: 'Penutup & Lampiran Checklist', summary: 'Komitmen SOP, keamanan informasi, dan daftar periksa kesiapan.', keywords: 'penutup lampiran checklist sop' }
+    ];
+
+    // =====================================================================
+    // 4. SECTION RENDERERS
+    // =====================================================================
+
+    // TOC, DAFTAR GAMBAR & DAFTAR TABEL
+    function renderToc() {
+      return `
+        ${chapterHeader('DAFTAR ISI INTERAKTIF', 'Struktur Buku Panduan Digital (20 Bab + Demo + Glosarium)', 'Klik salah satu bab untuk langsung membuka materi, demonstrasi, atau simulasi.')}
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            ${BOOK_SECTIONS.filter(s => s.id !== 'toc').map(s => {
+              const read = BookState.readIds.includes(s.id);
+              return `
+                <button onclick="openSection('${s.id}')" class="glass-card rounded-2xl p-4 text-left flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <span class="text-lg shrink-0">${s.icon}</span>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-mono text-cyan-400 font-bold">${s.num}</div>
+                      <div class="font-bold text-white truncate">${s.title}</div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${s.summary}</div>
+                    </div>
+                  </div>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono ${read ? 'bg-emerald-500/20 text-emerald-300' : 'bg-navy-950 text-slate-500'}">${read ? 'Dibaca' : 'Buka'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="font-mono text-cyan-400 font-bold mb-2">DAFTAR GAMBAR & ILUSTRASI</div>
+              <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+                <li>Gambar 3.1 – Alur Tiga Manfaat Utama (Prajurit → Instruktur → Satuan Kerja)</li>
+                <li>Gambar 4.1 – Mockup Demonstrasi Dashboard Maritime Watch Learning</li>
+                <li>Gambar 8.1 – Peta Maritim Simulasi Berbasis SVG Offline</li>
+                <li>Gambar 9.1 – Visualisasi Radar Edukatif Berbasis Canvas</li>
+                <li>Gambar 11.1 – Ilustrasi Panel Data AIS Kapal Dummy</li>
+                <li>Gambar 14.1 – Alur Animasi Proses Pengaduan Darurat</li>
+              </ul>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <div class="font-mono text-amber-300 font-bold mb-2">DAFTAR TABEL</div>
+              <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+                <li>Tabel 3.1 – Matriks Tujuan & Manfaat Bagi Peserta, Instruktur, dan Satuan Kerja</li>
+                <li>Tabel 10.1 – Perbedaan Indikasi Awal vs Bukti Terverifikasi</li>
+                <li>Tabel 16.1 – Referensi Peraturan Hukum Maritim (JDIH Pemerintah RI)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // BAB 1: KATA PENGANTAR
+    function renderBab1() {
+      return `
+        ${chapterHeader('BAB 1', 'Kata Pengantar', 'Landasan penyusunan panduan digital orientasi prajurit baru di Puskodal Koarmada I.')}
+        <div class="glass-card rounded-3xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+          <p>Puji syukur ke hadirat Tuhan Yang Maha Esa, <strong>Buku Panduan Digital Interaktif Penggunaan Aplikasi MARITIME WATCH LEARNING – PUSKODAL KOARMADA I</strong> ini disusun sebagai sarana pendamping pembelajaran dan orientasi bagi prajurit baru, peserta pelatihan, instruktur, pembina, serta administrator sistem.</p>
+          <p>Melalui pendekatan teknologi digital yang menggabungkan materi terstruktur, ilustrasi interaktif, simulasi pengamatan maritim, serta evaluasi mandiri, buku ini diharapkan mampu mempercepat penguasaan kompetensi dasar tugas jaga sebelum prajurit melaksanakan peran sesungguhnya di satuan kerja.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs text-center">
+            <div class="p-3 rounded-xl bg-navy-950 border border-cyan-500/25"><div class="font-bold text-cyan-300">DISIPLIN</div><div class="text-slate-400 text-[11px]">Taat SOP & hierarki</div></div>
+            <div class="p-3 rounded-xl bg-navy-950 border border-cyan-500/25"><div class="font-bold text-sky-300">KETELITIAN</div><div class="text-slate-400 text-[11px]">Cermat membaca data</div></div>
+            <div class="p-3 rounded-xl bg-navy-950 border border-cyan-500/25"><div class="font-bold text-emerald-300">VERIFIKASI</div><div class="text-slate-400 text-[11px]">Fakta, bukan asumsi</div></div>
+            <div class="p-3 rounded-xl bg-navy-950 border border-cyan-500/25"><div class="font-bold text-amber-300">KEAMANAN INFO</div><div class="text-slate-400 text-[11px]">Jaga kerahasiaan</div></div>
+          </div>
+          <p class="text-xs text-slate-400 pt-2 border-t border-slate-800"><em>Catatan: Buku panduan ini bersifat edukatif internal untuk pelatihan dan tidak mengatasnamakan tanda tangan pejabat tertentu.</em></p>
+        </div>
+      `;
+    }
+
+    // BAB 2: LATAR BELAKANG
+    function renderBab2() {
+      const points = [
+        { t: 'Perkembangan Teknologi Digital', d: 'Transformasi sistem pengamatan maritim modern menuntut prajurit mampu mengoperasikan antarmuka digital, peta GIS, dan pencatatan elektronik.' },
+        { t: 'Pentingnya Orientasi Prajurit Baru', d: 'Prajurit yang baru bergabung di Puskodal memerlukan pembekalan terstandar agar cepat beradaptasi dengan ritme kerja ruang kendali.' },
+        { t: 'Pengamatan, Pencatatan & Verifikasi', d: 'Kualitas keputusan pimpinan sangat bergantung pada ketelitian pengamatan awal, kelengkapan catatan kronologis, dan validitas hasil verifikasi.' },
+        { t: 'Simulasi & Evaluasi Kompetensi', d: 'Latihan berbasis skenario dummy memungkinkan prajurit berlatih menangani anomali dan darurat tanpa risiko operasional nyata.' }
+      ];
+      return `
+        ${chapterHeader('BAB 2', 'Latar Belakang', 'Mengapa sistem pelatihan digital maritim diperlukan di lingkungan Puskodal Koarmada I.')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          ${points.map((p, i) => `
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="text-cyan-400 font-mono font-bold">0${i + 1} • FONDASI</div>
+              <h3 class="text-sm font-bold text-white">${p.t}</h3>
+              <p class="text-slate-300 leading-relaxed">${p.d}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // BAB 3: TUJUAN DAN MANFAAT APLIKASI
+    function renderBab3() {
+      return `
+        ${chapterHeader('BAB 3', 'Tujuan dan Manfaat Aplikasi', 'Dampak terukur penerapan Maritime Watch Learning bagi Peserta, Instruktur, dan Satuan Kerja.')}
+        <div class="space-y-5">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-mono text-cyan-400 mb-3">GAMBAR 3.1 – ALUR TIGA MANFAAT UTAMA</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs">
+              <div class="p-4 rounded-2xl bg-navy-950 border border-cyan-400/40 anim-float">
+                <div class="text-2xl mb-1">🎖️</div>
+                <div class="font-extrabold text-cyan-300">1. PRAJURIT / PESERTA</div>
+                <p class="text-slate-400 mt-1">Belajar mandiri 10 level LMS, berlatih simulator, dan mendapat feedback terukur.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-navy-950 border border-amber-400/40 anim-float" style="animation-delay:0.4s">
+                <div class="text-2xl mb-1">👨‍🏫</div>
+                <div class="font-extrabold text-amber-300">2. INSTRUKTUR & PEMBINA</div>
+                <p class="text-slate-400 mt-1">Memantau progres real-time, mengevaluasi laporan, dan menyusun pembinaan.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-navy-950 border border-emerald-400/40 anim-float" style="animation-delay:0.8s">
+                <div class="text-2xl mb-1">⚓</div>
+                <div class="font-extrabold text-emerald-300">3. SATUAN KERJA</div>
+                <p class="text-slate-400 mt-1">Standardisasi orientasi, dokumentasi digital, dan peningkatan kompetensi dasar.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden text-xs">
+            <div class="p-3.5 border-b border-slate-800 font-mono text-cyan-400">TABEL 3.1 – MATRIKS TUJUAN & MANFAAT</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-navy-950 text-cyan-300">
+                  <tr><th class="p-3">Penerima Manfaat</th><th class="p-3">Manfaat Utama</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr><td class="p-3 font-bold text-white">Peserta Pelatihan</td><td class="p-3">Pembelajaran mandiri terstruktur, akses materi 24 jam, pengenalan kapal & AIS, simulasi kasus, evaluasi otomatis, serta sertifikat digital.</td></tr>
+                  <tr><td class="p-3 font-bold text-white">Instruktur & Pembina</td><td class="p-3">Pemantauan progres dan nilai peserta, pengelolaan materi & pengumuman, penilaian laporan 11 elemen, serta unduh rekap CSV.</td></tr>
+                  <tr><td class="p-3 font-bold text-white">Satuan Kerja Puskodal</td><td class="p-3">Standardisasi kualitas orientasi prajurit baru, digitalisasi dokumentasi pembinaan, dan efisiensi pelatihan dasar.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // BAB 4: PENGENALAN MARITIME WATCH LEARNING
+    function renderBab4() {
+      return `
+        ${chapterHeader('BAB 4', 'Pengenalan Maritime Watch Learning', 'Gambaran struktur aplikasi pelatihan digital Puskodal Koarmada I.')}
+        <div class="space-y-5 text-xs">
+          <div class="glass-card rounded-2xl p-5 space-y-2 text-slate-300 leading-relaxed">
+            <p><strong class="text-white">Maritime Watch Learning (MWL)</strong> adalah pusat pelatihan digital berbasis web yang dirancang responsif untuk desktop, tablet, dan Android. Aplikasi ini mengintegrasikan Learning Management System (LMS) 10 level, Maritime Digital Simulator, Virtual Training 20 kasus, Form Pelaporan 11 elemen, Emergency Center, Hotline Directory, Hukum Maritim, AI Tutor, dan Ujian Akhir.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-cyan-400">GAMBAR 4.1 – MOCKUP DEMONSTRASI ANTARMUKA</span>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px]">MOCKUP DEMONSTRASI</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-navy-950 border border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-3 p-3 rounded-xl bg-navy-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-cyan-300 mb-2">SIDEBAR MENU</div>
+                <div class="p-1.5 rounded bg-cyan-500/20 text-cyan-200">Dashboard Utama</div>
+                <div class="p-1.5 rounded bg-navy-950 text-slate-400">Learning Center (10 Lv)</div>
+                <div class="p-1.5 rounded bg-navy-950 text-slate-400">Maritime Simulator</div>
+                <div class="p-1.5 rounded bg-navy-950 text-slate-400">Emergency & Hotline</div>
+                <div class="p-1.5 rounded bg-navy-950 text-slate-400">Exam & Sertifikat</div>
+              </div>
+              <div class="sm:col-span-9 p-3 rounded-xl bg-navy-900 border border-slate-800 space-y-3">
+                <div class="p-3 rounded-lg bg-gradient-to-r from-ocean/30 to-cyan-500/10 border border-cyan-500/30 font-bold text-white">Banner Selamat Datang & Status Kelas Orientasi</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2 rounded bg-navy-950"><div class="text-cyan-400 font-mono font-bold">80%</div><div class="text-[10px] text-slate-400">Progres</div></div>
+                  <div class="p-2 rounded bg-navy-950"><div class="text-amber-400 font-mono font-bold">92</div><div class="text-[10px] text-slate-400">Skor Rata-rata</div></div>
+                  <div class="p-2 rounded bg-navy-950"><div class="text-emerald-400 font-mono font-bold">LULUS</div><div class="text-[10px] text-slate-400">Sertifikat</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // BAB 5: PANDUAN LOGIN (ANIMASI INTERAKTIF)
+    function renderBab5() {
+      const steps = [
+        '1. Membuka browser (Chrome / Edge / Android)',
+        '2. Membuka halaman aplikasi Maritime Watch Learning',
+        '3. Melihat halaman Login & pemilihan peran (RBAC)',
+        '4. Memasukkan Username / NRP Demo',
+        '5. Memasukkan Kata Sandi Demo',
+        '6. Menekan tombol "Masuk ke Pusat Pelatihan"',
+        '7. Berhasil berpindah ke Dashboard Utama'
+      ];
+      return `
+        ${chapterHeader('BAB 5', 'Panduan Login (Demonstrasi Animasi)', 'Simulasi interaktif 7 langkah proses masuk menggunakan akun demo pelatihan.')}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
+            <div class="font-bold text-white">Alur 7 Langkah Login:</div>
+            <ul id="login-steps-list" class="space-y-2">
+              ${steps.map(s => `<li class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 text-slate-300 transition">${s}</li>`).join('')}
+            </ul>
+            <button onclick="playLoginDemoAnim()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-ocean to-cyan-400 text-navy-950 font-extrabold">▶ Putar Animasi Login Otomatis</button>
+          </div>
+
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-center">
+            <div class="text-[10px] font-mono text-amber-300 mb-3 text-center">PANEL DEMO LOGIN – MENGGUNAKAN AKUN SIMULASI (BUKAN KREDENSIAL NYATA)</div>
+            <div id="demo-login-screen" class="p-5 rounded-2xl bg-navy-950 border border-cyan-500/30 space-y-3 max-w-md mx-auto w-full">
+              <div class="text-center font-bold text-white text-sm">MARITIME WATCH LEARNING</div>
+              <div>
+                <label class="text-slate-400">Username Demo</label>
+                <input id="demo-user-inp" type="text" placeholder="serda.andi.demo" class="mt-1 w-full px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white"/>
+              </div>
+              <div>
+                <label class="text-slate-400">Password Demo</label>
+                <input id="demo-pass-inp" type="password" placeholder="••••••••" class="mt-1 w-full px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white"/>
+              </div>
+              <button onclick="simulateManualDemoLogin()" class="w-full py-2.5 rounded-xl bg-ocean hover:bg-sky-500 text-white font-bold">Masuk (Simulasi)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function simulateManualDemoLogin() {
+      const box = document.getElementById('demo-login-screen');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="text-center py-6 space-y-2">
+          <div class="text-3xl">✅</div>
+          <div class="text-sm font-extrabold text-emerald-400">LOGIN DEMO BERHASIL!</div>
+          <p class="text-slate-300">Selamat datang, <strong>Serda Andi (Demo)</strong>. Anda sekarang berada di tampilan Dashboard Utama.</p>
+          <button onclick="openSection('bab-5', true)" class="mt-2 px-4 py-1.5 rounded-lg bg-navy-800 text-cyan-300 font-bold">Ulangi Demo Login</button>
+        </div>
+      `;
+    }
+
+    function playLoginDemoAnim() {
+      if (BookState.loginDemoTimer) {
+        clearTimeout(BookState.loginDemoTimer);
+        BookState.loginDemoTimer = null;
+      }
+      if (!document.getElementById('demo-user-inp')) {
+        openSection('bab-5', true);
+      }
+      const steps = document.querySelectorAll('#login-steps-list li');
+      let i = 0;
+      const run = () => {
+        if (BookState.currentId !== 'bab-5') return;
+        steps.forEach(s => s.classList.remove('border-cyan-400', 'bg-cyan-500/15', 'text-white'));
+        if (i < steps.length) {
+          steps[i].classList.add('border-cyan-400', 'bg-cyan-500/15', 'text-white');
+          const userInp = document.getElementById('demo-user-inp');
+          const passInp = document.getElementById('demo-pass-inp');
+          if (i === 3 && userInp) userInp.value = 'serda.andi.demo';
+          if (i === 4 && passInp) passInp.value = '••••••••';
+          if (i === 6) simulateManualDemoLogin();
+          i++;
+          BookState.loginDemoTimer = setTimeout(run, 650);
+        }
+      };
+      run();
+    }
+
+    // BAB 6: PANDUAN DASHBOARD (HOTSPOT & WALKTHROUGH 7 LANGKAH)
+    const DASH_WALKTHROUGH = [
+      { step: 'LANGKAH 1 – HEADER', desc: 'Menampilkan judul halaman aktif, status penyimpanan data, tombol cepat Darurat 115, dan akses cepat AI Tutor.' },
+      { step: 'LANGKAH 2 – PROFIL', desc: 'Menampilkan identitas peserta, NRP/ID pelatihan, kelas orientasi, dan tombol keluar sesi.' },
+      { step: 'LANGKAH 3 – PROGRES', desc: 'Menunjukkan persentase penyelesaian 10 level LMS secara real-time beserta grafik nilai kuis.' },
+      { step: 'LANGKAH 4 – LEARNING CENTER', desc: 'Pintu masuk menuju seluruh materi Level 1–10 dan kuis evaluasi per modul.' },
+      { step: 'LANGKAH 5 – SIMULATOR', desc: 'Akses langsung ke peta GIS Kepulauan Riau, radar digital edukatif, dan Observation Log.' },
+      { step: 'LANGKAH 6 – EVALUASI', desc: 'Memantau riwayat ujian akhir 50 soal, nilai rata-rata, dan status kelulusan sertifikat.' },
+      { step: 'LANGKAH 7 – EMERGENCY RESPONSE', desc: 'Akses instan ke 12 langkah tindakan awal darurat dan direktori hotline penyelamat.' }
+    ];
+    let wtIndex = 0;
+
+    function renderBab6() {
+      return `
+        ${chapterHeader('BAB 6', 'Panduan Dashboard (Hotspot & Walkthrough 7 Langkah)', 'Klik titik hotspot pada dashboard ilustratif atau jalankan walkthrough langkah demi langkah.')}
+        <div class="space-y-5 text-xs">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-cyan-400 font-bold">DASHBOARD ILUSTRATIF INTERAKTIF (KLIK HOTSPOT 1–7)</span>
+              <button onclick="replayDashWalkthrough()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold">↺ Putar Walkthrough 7 Langkah</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${DASH_WALKTHROUGH.map((w, i) => `
+                <button onclick="showHotspotInfo(${i})" id="hs-card-${i}" class="hotspot-btn p-4 rounded-2xl bg-navy-950 border border-slate-700 hover:border-cyan-400 text-left transition">
+                  <div class="w-6 h-6 rounded-full bg-cyan-500 text-navy-950 font-mono font-extrabold flex items-center justify-center mb-2">${i + 1}</div>
+                  <div class="font-bold text-white">${w.step.split('–')[1].trim()}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div id="hotspot-info-box" class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-400/40 text-cyan-100">
+              <strong>${DASH_WALKTHROUGH[0].step}:</strong> ${DASH_WALKTHROUGH[0].desc}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showHotspotInfo(idx) {
+      wtIndex = idx;
+      DASH_WALKTHROUGH.forEach((_, i) => {
+        const c = document.getElementById('hs-card-' + i);
+        if (c) c.classList.toggle('border-cyan-400', i === idx);
+      });
+      const box = document.getElementById('hotspot-info-box');
+      if (box) box.innerHTML = `<strong>${DASH_WALKTHROUGH[idx].step}:</strong> ${DASH_WALKTHROUGH[idx].desc}`;
+    }
+
+    function replayDashWalkthrough() {
+      let i = 0;
+      const tick = () => {
+        if (BookState.currentId !== 'bab-6') return;
+        showHotspotInfo(i);
+        i++;
+        if (i < DASH_WALKTHROUGH.length) setTimeout(tick, 900);
+      };
+      tick();
+    }
+
+    // BAB 7: LEARNING CENTER (SIMULASI KLIK)
+    const LC_FLOW = [
+      { label: '1. Dashboard', pct: 16, msg: 'Peserta memilih menu Learning Center dari Dashboard Utama.' },
+      { label: '2. Learning Center', pct: 33, msg: 'Peserta melihat daftar 10 Level kurikulum Puskodal Koarmada I.' },
+      { label: '3. Pilih Modul', pct: 50, msg: 'Peserta membuka Level 1 – Orientasi Puskodal.' },
+      { label: '4. Baca Materi', pct: 68, msg: 'Peserta mempelajari teks, ilustrasi pusat kendali, dan tujuan belajar.' },
+      { label: '5. Kerjakan Kuis', pct: 85, msg: 'Peserta menjawab pertanyaan evaluasi pemahaman modul.' },
+      { label: '6. Hasil & Progres', pct: 100, msg: 'Skor otomatis dihitung dan progres belajar bertambah secara real-time!' }
+    ];
+
+    function renderBab7() {
+      return `
+        ${chapterHeader('BAB 7', 'Learning Center (Simulasi Alur Belajar)', 'Klik setiap tahapan alur di bawah untuk menyaksikan pembaruan progress bar dan feedback.')}
+        <div class="glass-card rounded-2xl p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            ${LC_FLOW.map((f, i) => `
+              <button onclick="clickLcFlow(${i})" class="p-3 rounded-xl bg-navy-950 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-center font-bold text-white transition">${f.label}</button>
+            `).join('')}
+          </div>
+          <div>
+            <div class="flex justify-between font-mono text-[11px] mb-1"><span class="text-slate-400">PROGRES SIMULASI LMS</span><span id="lc-pct-txt" class="text-cyan-300 font-bold">16%</span></div>
+            <div class="w-full h-2.5 rounded-full bg-navy-950 overflow-hidden"><div id="lc-pct-bar" class="h-full bg-gradient-to-r from-ocean to-emerald-400 transition-all duration-300" style="width:16%"></div></div>
+          </div>
+          <div id="lc-flow-fb" class="p-4 rounded-xl bg-navy-950 border border-cyan-500/30 text-slate-200">${LC_FLOW[0].msg}</div>
+        </div>
+      `;
+    }
+
+    function clickLcFlow(i) {
+      const f = LC_FLOW[i];
+      document.getElementById('lc-pct-txt').textContent = f.pct + '%';
+      document.getElementById('lc-pct-bar').style.width = f.pct + '%';
+      document.getElementById('lc-flow-fb').innerHTML = `<strong class="text-cyan-300">${f.label}:</strong> ${f.msg}`;
+    }
+
+    // BAB 8: PETA MARITIM SIMULASI (SVG OFFLINE)
+    const SVG_SHIPS = [
+      { id: 'S1', name: 'MV NUSANTARA (SIM)', type: 'Kapal Kargo', mmsi: '525001234', sog: '12.4 kts', cog: '085°', status: 'Normal', x: 170, y: 120, color: '#38bdf8' },
+      { id: 'S2', name: 'MT BINTAN (SIM)', type: 'Kapal Tanker', mmsi: '525002211', sog: '9.6 kts', cog: '260°', status: 'Perlu Klarifikasi', x: 340, y: 165, color: '#f59e0b' },
+      { id: 'S3', name: 'KN SAR LATIHAN (SIM)', type: 'Kapal SAR', mmsi: '525009115', sog: '14.0 kts', cog: '045°', status: 'Siaga', x: 450, y: 95, color: '#ef4444' }
+    ];
+
+    function renderBab8() {
+      return `
+        ${chapterHeader('BAB 8', 'Peta Maritim Simulasi (SVG Offline)', 'Klik simbol kapal pada peta ilustratif di bawah untuk membuka dan membaca panel informasi.')}
+        <div class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">
+            Wilayah pembelajaran umum yang disanitasi (100% offline). Tidak menampilkan posisi aktual KRI atau data operasional sensitif.
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 glass-card rounded-2xl p-4">
+              <div class="font-mono text-cyan-400 mb-2">GAMBAR 8.1 – PETA LAUT ILUSTRATIF & SIMBOL KAPAL</div>
+              <svg viewBox="0 0 600 280" class="w-full rounded-xl bg-navy-950 border border-slate-800">
+                <!-- Grid -->
+                <g stroke="#00e5ff" stroke-opacity="0.1" stroke-width="1">
+                  <line x1="100" y1="0" x2="100" y2="280"/><line x1="200" y1="0" x2="200" y2="280"/><line x1="300" y1="0" x2="300" y2="280"/><line x1="400" y1="0" x2="400" y2="280"/><line x1="500" y1="0" x2="500" y2="280"/>
+                  <line x1="0" y1="70" x2="600" y2="70"/><line x1="0" y1="140" x2="600" y2="140"/><line x1="0" y1="210" x2="600" y2="210"/>
+                </g>
+                <!-- Illustrative Islands -->
+                <path d="M20 220 Q 80 185, 130 225 T 200 265 L 20 265 Z" fill="#102340" stroke="#0284c7" stroke-opacity="0.5"/>
+                <path d="M430 210 Q 495 170, 565 215 L 580 265 L 420 265 Z" fill="#102340" stroke="#0284c7" stroke-opacity="0.5"/>
+                <!-- Port Marker -->
+                <rect x="82" y="218" width="12" height="12" rx="2" fill="#10b981"/>
+                <text x="100" y="228" fill="#94a3b8" font-size="10" font-family="monospace">Pelabuhan Simulasi A</text>
+                <!-- Clickable Ships -->
+                ${SVG_SHIPS.map((s, idx) => `
+                  <g onclick="selectSvgShip(${idx})" style="cursor:pointer">
+                    <circle cx="${s.x}" cy="${s.y}" r="14" fill="${s.color}" fill-opacity="0.2" stroke="${s.color}" stroke-width="1.5"/>
+                    <polygon points="${s.x},${s.y - 7} ${s.x + 6},${s.y + 6} ${s.x - 6},${s.y + 6}" fill="${s.color}"/>
+                    <text x="${s.x}" y="${s.y + 24}" fill="#e2e8f0" font-size="9" text-anchor="middle" font-family="monospace">${s.name}</text>
+                  </g>
+                `).join('')}
+              </svg>
+              <div class="flex flex-wrap gap-3 mt-2 text-[11px] text-slate-400">
+                <span>🔵 Kargo</span><span>🟠 Tanker</span><span>🔴 SAR</span><span>🟩 Pelabuhan Ilustratif</span>
+              </div>
+            </div>
+
+            <div id="svg-ship-panel" class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-center">
+              <div class="text-center text-slate-400">Klik salah satu simbol kapal di peta SVG untuk membuka panel informasi kapal simulasi.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSvgShip(idx) {
+      const s = SVG_SHIPS[idx];
+      const panel = document.getElementById('svg-ship-panel');
+      if (!panel || !s) return;
+      panel.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white text-sm">${s.name}</span>
+            <button onclick="closeSvgShipPanel()" class="px-2 py-0.5 rounded bg-navy-800 text-slate-300">Tutup ✕</button>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono space-y-1 text-slate-300">
+            <div>Jenis: <span class="text-white">${s.type}</span></div>
+            <div>MMSI: <span class="text-cyan-300">${s.mmsi}</span></div>
+            <div>SOG / COG: <span class="text-emerald-300">${s.sog} / ${s.cog}</span></div>
+            <div>Status: <span class="text-amber-300">${s.status}</span></div>
+          </div>
+          <p class="text-[11px] text-slate-400">Langkah demonstrasi selesai: Anda telah membuka panel, membaca parameter dasar, dan dapat menutup panel kembali.</p>
+        </div>
+      `;
+    }
+
+    function closeSvgShipPanel() {
+      const panel = document.getElementById('svg-ship-panel');
+      if (panel) panel.innerHTML = `<div class="text-center text-slate-400">Panel ditutup. Klik simbol kapal lain pada peta untuk inspeksi ulang.</div>`;
+    }
+
+    // BAB 9: ANIMASI RADAR (CANVAS)
+    let radarAngle = 0;
+    let radarBlips = [];
+
+    function resetRadarBlips() {
+      radarBlips = [
+        { label: 'TGT-01', x: 45, y: -38, vx: 0.12, vy: 0.06, color: '#00e5ff' },
+        { label: 'TGT-02', x: -55, y: 30, vx: 0.08, vy: -0.1, color: '#f59e0b' },
+        { label: 'TGT-03', x: 25, y: 65, vx: -0.09, vy: -0.05, color: '#10b981' }
+      ];
+      radarAngle = 0;
+    }
+
+    function renderBab9() {
+      resetRadarBlips();
+      return `
+        ${chapterHeader('BAB 9', 'Animasi Radar (Visualisasi Edukatif)', 'Kontrol putaran sweep radar dan pergerakan titik target simulasi menggunakan tombol Start, Pause, dan Reset.')}
+        <div class="glass-card rounded-2xl p-6 text-center space-y-4">
+          <div class="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-400/30 p-2.5 rounded-xl">
+            "Radar ini merupakan visualisasi pendidikan dan simulasi, bukan sistem pengamatan operasional."
+          </div>
+          <canvas id="ebook-radar-canvas" width="280" height="280" class="mx-auto rounded-full border-2 border-cyan-400/40 bg-navy-950 shadow-[0_0_30px_rgba(0,229,255,0.18)]"></canvas>
+          <div class="flex justify-center gap-2 text-xs">
+            <button onclick="startBookRadar()" class="px-4 py-2 rounded-xl bg-emerald-500 text-navy-950 font-bold">▶ Start</button>
+            <button onclick="pauseBookRadar()" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold">⏸ Pause</button>
+            <button onclick="resetBookRadar()" class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600 text-white font-bold">↺ Reset</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function drawBookRadarFrame() {
+      const c = document.getElementById('ebook-radar-canvas');
+      if (!c) { pauseBookRadar(); return; }
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = w / 2 - 8;
+
+      ctx.fillStyle = '#040b16';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.25)';
+      ctx.lineWidth = 1;
+      [0.33, 0.66, 1].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx, h - 8); ctx.moveTo(8, cy); ctx.lineTo(w - 8, cy); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(radarAngle);
+      const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+      grad.addColorStop(0, 'rgba(0,229,255,0.45)');
+      grad.addColorStop(1, 'rgba(0,229,255,0.02)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, 0, 0.6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      radarBlips.forEach(b => {
+        if (BookState.radarRunning && !BookState.reduceMotion) {
+          b.x += b.vx; b.y += b.vy;
+          if (Math.hypot(b.x, b.y) > r - 18) { b.vx *= -1; b.vy *= -1; }
+        }
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.arc(cx + b.x, cy + b.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '10px monospace';
+        ctx.fillText(b.label, cx + b.x + 6, cy + b.y + 3);
+      });
+
+      if (BookState.radarRunning && !BookState.reduceMotion) radarAngle += 0.035;
+    }
+
+    function startBookRadar() {
+      if (BookState.radarRunning) return;
+      BookState.radarRunning = true;
+      if (BookState.radarTimer) clearInterval(BookState.radarTimer);
+      BookState.radarTimer = setInterval(drawBookRadarFrame, 40);
+    }
+
+    function pauseBookRadar() {
+      BookState.radarRunning = false;
+      if (BookState.radarTimer) { clearInterval(BookState.radarTimer); BookState.radarTimer = null; }
+    }
+
+    function resetBookRadar() {
+      pauseBookRadar();
+      resetRadarBlips();
+      drawBookRadarFrame();
+    }
+
+    // BAB 10: MONITORING ANOMALI KAPAL
+    function renderBab10() {
+      return `
+        ${chapterHeader('BAB 10', 'Monitoring Anomali Kapal', 'Membedakan indikasi awal dengan bukti terverifikasi serta latihan klarifikasi data kapal.')}
+        <div class="space-y-5 text-xs">
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-3 border-b border-slate-800 font-mono text-cyan-400">TABEL 10.1 – INDIKASI VS BUKTI</div>
+            <table class="w-full text-left">
+              <thead class="bg-navy-950 text-cyan-300"><tr><th class="p-3">Aspek</th><th class="p-3">Indikasi Awal</th><th class="p-3">Bukti Terverifikasi</th></tr></thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr><td class="p-3 font-bold text-white">Sifat Data</td><td class="p-3">Tanda ketidakwajaran awal (mis. kolom AIS kosong)</td><td class="p-3">Fakta yang telah dikonfirmasi instansi/pemeriksaan sah</td></tr>
+                <tr><td class="p-3 font-bold text-white">Tindakan</td><td class="p-3">Dicatat di log & diajukan klarifikasi berjenjang</td><td class="p-3">Dasar tindak lanjut oleh pejabat berwenang</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="font-bold text-amber-300">DEMO KASUS: "Informasi kapal simulasi belum lengkap"</div>
+            <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono text-slate-300">
+              MMSI: 525008812 | Nama Kapal: [KOSONG] | Tujuan: [KOSONG] | SOG: 11.0 kts
+            </div>
+            <form onsubmit="submitAnomaliDemo(event)" class="space-y-3">
+              <div class="text-white font-semibold">Pilih data yang perlu diklarifikasi:</div>
+              <div class="flex flex-wrap gap-3">
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="an_chk" value="nama" class="accent-cyan-400"/> Nama Kapal</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="an_chk" value="tujuan" class="accent-cyan-400"/> Pelabuhan Tujuan</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="an_chk" value="sog" class="accent-cyan-400"/> Kecepatan (SOG)</label>
+              </div>
+              <input name="an_note" required placeholder="Tulis catatan pengamatan singkat..." class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-ocean hover:bg-sky-500 text-white font-bold">Selesaikan Latihan Anomali</button>
+            </form>
+            <div id="anomali-demo-fb"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitAnomaliDemo(e) {
+      e.preventDefault();
+      const checked = Array.from(e.target.querySelectorAll('input[name="an_chk"]:checked')).map(c => c.value);
+      const ok = checked.includes('nama') && checked.includes('tujuan');
+      document.getElementById('anomali-demo-fb').innerHTML = `
+        <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-amber-500/15 border-amber-400/40 text-amber-200'}">
+          ${ok ? '<strong>Tepat!</strong> Nama Kapal dan Pelabuhan Tujuan adalah data yang kosong sehingga wajib dicatat dan diklarifikasi ke VTS/Syahbandar.' : '<strong>Tips:</strong> Periksa kembali kolom yang bertuliskan [KOSONG], yaitu Nama Kapal dan Pelabuhan Tujuan.'}
+        </div>
+      `;
+    }
+
+    // BAB 11: AIS LEARNING & KUIS 5 SOAL
+    const AIS_QUIZ_5 = [
+      { q: 'Apa kepanjangan dari AIS?', opts: ['Automatic Identification System', 'Aerial Internet Signal', 'Anchor Inspection System'], ans: 0 },
+      { q: 'Berapa jumlah digit nomor MMSI standar internasional?', opts: ['9 digit', '6 digit', '12 digit'], ans: 0 },
+      { q: 'Singkatan SOG pada panel AIS menunjukkan:', opts: ['Kecepatan kapal terhadap bumi (Speed Over Ground)', 'Kedalaman laut', 'Jumlah awak kapal'], ans: 0 },
+      { q: 'Singkatan COG pada panel AIS menunjukkan:', opts: ['Haluan / arah gerak kapal (Course Over Ground)', 'Berat muatan', 'Nama pelabuhan'], ans: 0 },
+      { q: 'Mengapa data statis AIS tetap perlu diverifikasi?', opts: ['Karena diisi manual oleh awak kapal sehingga rentan human error', 'Karena AIS tidak pernah berfungsi', 'Karena hanya berlaku di darat'], ans: 0 }
+    ];
+
+    function renderBab11() {
+      return `
+        ${chapterHeader('BAB 11', 'AIS Learning & Kuis 5 Soal', 'Klik parameter pada panel AIS dummy untuk melihat penjelasannya, lalu kerjakan kuis 5 soal.')}
+        <div class="space-y-5 text-xs">
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="font-mono text-cyan-400">GAMBAR 11.1 – PANEL DATA AIS INTERAKTIF (KLIK BARIS DATA)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono">
+              <button onclick="showAisTip('MMSI adalah identitas unik 9 digit stasiun radio kapal (kode Indonesia: 525).')" class="p-3 rounded-xl bg-navy-950 hover:border-cyan-400 border border-slate-800 flex justify-between"><span class="text-slate-400">MMSI:</span><span class="text-cyan-300">525001234</span></button>
+              <button onclick="showAisTip('IMO Number adalah nomor registrasi permanen kapal niaga yang melekat pada lambung.')" class="p-3 rounded-xl bg-navy-950 hover:border-cyan-400 border border-slate-800 flex justify-between"><span class="text-slate-400">IMO:</span><span class="text-white">IMO 9001122</span></button>
+              <button onclick="showAisTip('SOG (Speed Over Ground) menyatakan kecepatan aktual kapal dalam satuan knot.')" class="p-3 rounded-xl bg-navy-950 hover:border-cyan-400 border border-slate-800 flex justify-between"><span class="text-slate-400">SOG:</span><span class="text-emerald-300">12.4 kts</span></button>
+              <button onclick="showAisTip('COG (Course Over Ground) menyatakan arah pergerakan kapal dalam derajat (000°-359°).')" class="p-3 rounded-xl bg-navy-950 hover:border-cyan-400 border border-slate-800 flex justify-between"><span class="text-slate-400">COG:</span><span class="text-amber-300">085°</span></button>
+            </div>
+            <div id="ais-tip-box" class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-cyan-200">Klik salah satu tombol parameter AIS di atas untuk membaca penjelasan singkatnya.</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="font-bold text-white text-sm">Kuis Singkat AIS (5 Soal)</div>
+            <form onsubmit="gradeAisQuiz5(event)" class="space-y-3">
+              ${AIS_QUIZ_5.map((q, i) => `
+                <div class="p-3 rounded-xl bg-navy-950 border border-slate-800">
+                  <div class="font-bold text-white mb-1.5">${i + 1}. ${q.q}</div>
+                  ${q.opts.map((o, oi) => `<label class="flex items-center gap-2 py-1 cursor-pointer text-slate-300"><input type="radio" name="aq_${i}" value="${oi}" required class="accent-cyan-400"/> ${o}</label>`).join('')}
+                </div>
+              `).join('')}
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-navy-950 font-bold">Periksa Jawaban Kuis AIS</button>
+            </form>
+            <div id="ais-quiz-fb"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showAisTip(txt) {
+      const b = document.getElementById('ais-tip-box');
+      if (b) b.textContent = txt;
+    }
+
+    function gradeAisQuiz5(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let ok = 0;
+      AIS_QUIZ_5.forEach((q, i) => { if (parseInt(fd.get('aq_' + i), 10) === q.ans) ok++; });
+      const sc = Math.round((ok / AIS_QUIZ_5.length) * 100);
+      document.getElementById('ais-quiz-fb').innerHTML = `<div class="p-3 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">Skor Kuis AIS Anda: ${sc}/100 (Benar ${ok} dari 5 soal).</div>`;
+    }
+
+    // BAB 12: KRI KNOWLEDGE CENTER
+    const KRI_CATEGORIES = [
+      { cat: 'Fregat', role: 'Kapal kombatan permukaan berukuran besar untuk pengamanan wilayah laut dan operasi maritim (referensi publik).' },
+      { cat: 'Korvet', role: 'Kapal kombatan permukaan berukuran menengah yang lincah untuk patroli dan penjagaan perairan nasional.' },
+      { cat: 'Kapal Patroli', role: 'Unsur patroli cepat untuk pengawasan perairan pantai, alur sempit, dan penegakan kedaulatan laut.' },
+      { cat: 'Kapal Angkut', role: 'Kapal angkut logistik, personel, serta pendukung operasi bantuan kemanusiaan dan bencana (LPD).' },
+      { cat: 'Kapal Bantu', role: 'Unsur pendukung logistik cair, pemeliharaan, dan dukungan operasional armada.' },
+      { cat: 'Kapal Survei', role: 'Kapal penelitian kelautan untuk survei dasar laut dan dukungan pencarian objek bawah air.' },
+      { cat: 'Kapal Hidrografi', role: 'Kapal pemetaan laut guna memperbarui peta navigasi demi keselamatan pelayaran.' },
+      { cat: 'Kapal Rumah Sakit', role: 'Kapal layanan kesehatan terapung untuk bakti sosial pesisir dan evakuasi medis bencana.' },
+      { cat: 'Kapal Penyelamat', role: 'Unsur dukungan pencarian, pertolongan, dan evakuasi darurat di wilayah perairan.' }
+    ];
+
+    function renderBab12() {
+      return `
+        ${chapterHeader('BAB 12', 'KRI Knowledge Center (Referensi Publik)', 'Klik setiap kartu kategori kapal untuk membaca fungsi umumnya secara edukatif.')}
+        <div class="space-y-4">
+          <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200">
+            Hanya memuat pengenalan umum kategori kapal berdasarkan materi publik. Tidak menampilkan posisi aktual, rute patroli, atau detail persenjataan sensitif.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${KRI_CATEGORIES.map((k, i) => `
+              <button onclick="openKriModal(${i})" class="glass-card rounded-2xl p-4 text-left space-y-2">
+                <div class="h-14 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-center">
+                  <svg viewBox="0 0 180 44" class="w-36 h-10" fill="none">
+                    <path d="M12 30L28 38H152L168 28H126L118 18H90L82 10H68V18H44L36 28H12V30Z" fill="#0284c7" fill-opacity="0.35" stroke="#00e5ff" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="text-[10px] font-mono text-cyan-400">KATEGORI 0${i + 1}</div>
+                <div class="text-sm font-bold text-white">${k.cat}</div>
+                <div class="text-[11px] text-slate-400">Klik kartu untuk melihat fungsi umum →</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openKriModal(index) {
+      const k = KRI_CATEGORIES[index];
+      if (!k) return;
+      openModal(
+        'Kategori: ' + k.cat,
+        `<p class="text-slate-200">${k.role}</p><p class="text-xs text-cyan-300 mt-2">Status: Materi Pengenalan Publik Edukatif.</p>`
+      );
+    }
+
+    // BAB 13: PENCATATAN & PELAPORAN
+    function renderBab13() {
+      return `
+        ${chapterHeader('BAB 13', 'Pencatatan dan Pelaporan', 'Perbandingan laporan yang baik vs buruk serta form simulasi pencatatan laporan.')}
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="glass-card rounded-2xl p-4 border-emerald-500/40">
+              <div class="font-bold text-emerald-400 mb-2">✓ CONTOH LAPORAN YANG BAIK</div>
+              <p class="text-slate-300 leading-relaxed">"Pukul 10:15 WIB, sumber VTS Simulasi. Teramati MV Nusantara (MMSI 525001234) mengalami gangguan mesin pada koordinat simulasi 01°10'N 104°05'E. Status: Terverifikasi. Tindakan: Dicatat di log dan dilaporkan ke Perwira Jaga."</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-red-500/40">
+              <div class="font-bold text-red-400 mb-2">✕ CONTOH LAPORAN YANG BURUK</div>
+              <p class="text-slate-300 leading-relaxed">"Katanya tadi ada kapal mogok di laut dekat pulau, sepertinya mau tenggelam tapi belum tahu nama kapalnya dan jam berapa." (Tidak ada waktu, sumber tidak jelas, mengandung spekulasi).</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 text-xs">
+            <h3 class="text-sm font-bold text-white mb-3">Form Demo Pencatatan Laporan</h3>
+            <form onsubmit="submitDemoReport(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input name="waktu" required value="10:30 WIB (Simulasi)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white" placeholder="Waktu"/>
+              <input name="sumber" required placeholder="Sumber Informasi (mis. Radar Simulasi)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <input name="identitas" required placeholder="Identitas Objek / Kapal" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <select name="kepastian" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"><option>Terverifikasi</option><option>Perlu Verifikasi Lanjutan</option></select>
+              <textarea name="info" required rows="2" placeholder="Uraian informasi objektif & catatan..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"></textarea>
+              <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-ocean hover:bg-sky-500 text-white font-bold">Uji Kelengkapan Laporan Demo</button>
+            </form>
+            <div id="demo-report-fb" class="mt-3"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitDemoReport(e) {
+      e.preventDefault();
+      document.getElementById('demo-report-fb').innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200"><strong>Feedback Otomatis:</strong> Laporan demo memenuhi elemen waktu, sumber, identitas, uraian, dan tingkat kepastian. Siap disampaikan secara berjenjang!</div>`;
+    }
+
+    // BAB 14: EMERGENCY RESPONSE
+    function renderBab14() {
+      const stages = ['KEJADIAN', 'IDENTIFIKASI', 'PENCATATAN', 'HUBUNGI SAR', 'PELAPORAN', 'TINDAK LANJUT'];
+      return `
+        ${chapterHeader('BAB 14', 'Emergency Response (Pengaduan Darurat)', 'Alur animasi penanganan darurat dan formulir demonstrasi pengaduan.')}
+        <div class="space-y-5">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-mono text-red-400 mb-3">GAMBAR 14.1 – ALUR ANIMASI PROSES PENGADUAN DARURAT</div>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-[11px]">
+              ${stages.map((s, i) => `
+                <div class="p-3 rounded-xl bg-red-950/35 border border-red-500/40">
+                  <div class="text-red-400 font-mono font-bold mb-1">0${i + 1}</div>
+                  <div class="font-bold text-white">${s}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border-red-500/40 text-xs space-y-3">
+            <div class="p-2.5 rounded-xl bg-red-600/20 border border-red-500/50 text-red-200 font-mono font-bold text-center">
+              FORMULIR DEMONSTRASI – TIDAK TERHUBUNG KE SALURAN DARURAT.
+            </div>
+            <form onsubmit="submitDemoEmergency(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"><option>Orang Jatuh ke Laut (MOB)</option><option>Kebakaran Kapal</option><option>Kapal Tenggelam</option><option>Tumpahan Minyak</option><option>Keadaan Medis</option></select>
+              <input required placeholder="Waktu Kejadian (Simulasi)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <input required placeholder="Lokasi / Koordinat Perkiraan" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <input required placeholder="Nama Kapal & Jumlah Orang" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"/>
+              <textarea required rows="2" placeholder="Deskripsi kondisi singkat..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white"></textarea>
+              <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold">Simulasikan Pencatatan Darurat (Demo)</button>
+            </form>
+            <div id="demo-emerg-fb"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitDemoEmergency(e) {
+      e.preventDefault();
+      document.getElementById('demo-emerg-fb').innerHTML = `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">Simulasi selesai dicatat! Ingat: Formulir ini hanya latihan. Dalam kondisi nyata, segera hubungi <strong>BASARNAS 115</strong> atau saluran resmi satuan.</div>`;
+    }
+
+    // BAB 15: HOTLINE RESCUE
+    const HOTLINE_DEMO = [
+      { name: 'BASARNAS (Nasional)', region: 'Nasional', num: '115', src: 'BASARNAS RI', status: 'Terverifikasi Nasional' },
+      { name: 'Kepolisian / Polairud', region: 'Nasional', num: '110', src: 'Polri', status: 'Terverifikasi Nasional' },
+      { name: 'Pemadam Kebakaran', region: 'Nasional', num: '113', src: 'Layanan Darurat RI', status: 'Terverifikasi Nasional' },
+      { name: 'Ambulans / PSC Medis', region: 'Nasional', num: '119', src: 'Kemenkes RI', status: 'Terverifikasi Nasional' },
+      { name: 'VTS / Syahbandar / Pos SAR Lokal', region: 'Daerah / Kepri', num: 'VHF Ch 16 / Verifikasi Admin', src: 'Ditjen Hubla / BASARNAS', status: 'Diperbarui via Admin Resmi' },
+      { name: 'TNI AL / Puskodal (Saluran Resmi)', region: 'Satuan Kerja', num: 'Sesuai Direktori Resmi Satuan', src: 'Jalur Komando Resmi', status: 'Terverifikasi Internal' }
+    ];
+
+    function renderBab15() {
+      return `
+        ${chapterHeader('BAB 15', 'Hotline Rescue Directory', 'Panduan akses direktori kontak penyelamat resmi dan verifikasi nomor daerah.')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          ${HOTLINE_DEMO.map(h => `
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="flex justify-between"><span class="text-cyan-400 font-mono">${h.region}</span><span class="text-emerald-400 font-mono text-[10px]">${h.status}</span></div>
+              <div class="text-sm font-bold text-white">${h.name}</div>
+              <div class="text-lg font-mono font-extrabold text-amber-400">${h.num}</div>
+              <div class="text-slate-400">Sumber: ${h.src}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // BAB 16: HUKUM MARITIM
+    function renderBab16() {
+      const rows = [
+        { reg: 'UU No. 17 Tahun 2008', mat: 'Pelayaran', sum: 'Payung hukum angkutan perairan, kepelabuhanan, keselamatan & keamanan pelayaran, serta perlindungan lingkungan maritim.', src: 'JDIH Pemerintah RI' },
+        { reg: 'UU No. 6 Tahun 2023', mat: 'Cipta Kerja (Pelayaran)', sum: 'Penyesuaian tata kelola perizinan berusaha berbasis risiko di sektor transportasi laut.', src: 'JDIH Setneg RI' },
+        { reg: 'UU No. 66 Tahun 2024', mat: 'Perubahan Ketiga UU Pelayaran', sum: 'Pembaruan regulasi pelayaran untuk penguatan keselamatan, keamanan, dan koordinasi instansi.', src: 'JDIH BPK / Setneg RI' },
+        { reg: 'UU No. 29 Tahun 2014', mat: 'Pencarian & Pertolongan (SAR)', sum: 'Mengatur penyelenggaraan operasi pencarian dan pertolongan secara terpadu di bawah BASARNAS.', src: 'JDIH BASARNAS' }
+      ];
+      return `
+        ${chapterHeader('BAB 16', 'Hukum Maritim', 'Pengantar regulasi pelayaran dan keselamatan laut berdasarkan sumber JDIH resmi.')}
+        <div class="glass-card rounded-2xl overflow-hidden text-xs">
+          <div class="p-3.5 border-b border-slate-800 font-mono text-cyan-400">TABEL 16.1 – REFERENSI PERATURAN HUKUM MARITIM</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-navy-950 text-cyan-300"><tr><th class="p-3">Peraturan</th><th class="p-3">Materi</th><th class="p-3">Ringkasan</th><th class="p-3">Sumber</th></tr></thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                ${rows.map(r => `<tr><td class="p-3 font-bold text-white whitespace-nowrap">${r.reg}</td><td class="p-3 text-cyan-300">${r.mat}</td><td class="p-3">${r.sum}</td><td class="p-3 font-mono text-emerald-400">${r.src}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 bg-navy-950 text-[11px] text-slate-400">Catatan: Untuk teks pasal lengkap dan status perubahan terbaru, selalu rujuk langsung pada portal resmi JDIH Pemerintah RI.</div>
+        </div>
+      `;
+    }
+
+    // BAB 17: AI TRAINING ASSISTANT (DEMO LOKAL)
+    const LOCAL_AI_KB = [
+      { k: 'ais', a: 'AIS (Automatic Identification System) adalah sistem pelacakan otomatis kapal melalui VHF yang memancarkan MMSI, IMO, nama kapal, SOG, COG, dan status navigasi.' },
+      { k: 'anomali', a: 'Anomali adalah indikasi ketidaksesuaian data (mis. kolom identitas kosong atau status navigasi tidak sinkron) yang wajib dicatat dan diklarifikasi sebelum disimpulkan.' },
+      { k: 'verifikasi', a: 'Verifikasi sangat penting untuk memastikan informasi awal berasal dari fakta valid sehingga pimpinan tidak mengambil keputusan berdasarkan rumor.' },
+      { k: 'laporan', a: 'Laporan Puskodal yang baik harus objektif, kronologis, mencantumkan waktu, sumber, identitas objek, lokasi skenario, hasil verifikasi, dan tingkat kepastian.' },
+      { k: 'darurat', a: 'Dalam pengaduan darurat: pastikan keselamatan pelapor, catat waktu, lokasi, jenis kejadian, identitas kapal & jumlah orang, lalu hubungi BASARNAS (115) dan lapor berjenjang.' },
+      { k: 'monitoring', a: 'Monitoring maritim bertujuan membangun Maritime Situational Awareness (MSA) melalui pengamatan, pencatatan, verifikasi, dan pelaporan berkelanjutan.' }
+    ];
+
+    function renderBab17() {
+      const presets = ['Apa itu AIS?', 'Apa yang dimaksud anomali?', 'Apa pentingnya verifikasi?', 'Bagaimana membuat laporan?', 'Apa yang harus dilakukan dalam pengaduan darurat?', 'Apa fungsi monitoring maritim?'];
+      return `
+        ${chapterHeader('BAB 17', 'AI Training Assistant (Demo Lokal)', 'Simulasi interaksi tutor digital berbasis jawaban lokal (bukan AI real-time).')}
+        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-3 bg-amber-500/15 border-b border-amber-400/30 text-[11px] font-mono text-amber-200 text-center">
+            MODE DEMO LOKAL – Jawaban berasal dari basis pengetahuan buku panduan offline (bukan AI API real-time).
+          </div>
+          <div id="demo-ai-chat" class="p-4 h-64 overflow-y-auto space-y-2.5 text-xs bg-navy-950">
+            <div class="max-w-[85%] p-3 rounded-2xl bg-navy-900 border border-slate-700 text-slate-200">
+              Halo! Saya <strong>Demo Tutor Lokal</strong>. Klik salah satu contoh pertanyaan di bawah atau ketik kata kunci (AIS, anomali, verifikasi, laporan, darurat, monitoring).
+            </div>
+          </div>
+          <div class="p-2.5 bg-navy-900 border-t border-slate-800 flex flex-wrap gap-1.5">
+            ${presets.map(p => `<button onclick="askLocalAi('${p}')" class="px-2.5 py-1 rounded-full bg-navy-800 hover:bg-navy-700 border border-slate-700 text-[11px] text-cyan-300">${p}</button>`).join('')}
+          </div>
+          <form onsubmit="handleLocalAiForm(event)" class="p-3 bg-navy-900 border-t border-slate-800 flex gap-2">
+            <input id="local-ai-inp" required placeholder="Ketik pertanyaan demo..." class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs text-white"/>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 text-navy-950 font-bold text-xs">Kirim</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function askLocalAi(q) {
+      const box = document.getElementById('demo-ai-chat');
+      if (!box) return;
+      box.innerHTML += `<div class="flex justify-end"><div class="max-w-[85%] p-3 rounded-2xl bg-ocean text-white">${escapeHtml(q)}</div></div>`;
+      const low = q.toLowerCase();
+      const hit = LOCAL_AI_KB.find(x => low.includes(x.k));
+      const ans = hit ? hit.a : 'Pertanyaan Anda berada di luar kata kunci demo lokal. Silakan merujuk ke bab terkait pada buku panduan atau tanyakan langsung kepada Instruktur.';
+      box.innerHTML += `<div class="flex justify-start"><div class="max-w-[85%] p-3 rounded-2xl bg-navy-900 border border-cyan-500/30 text-slate-200">${ans}</div></div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleLocalAiForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('local-ai-inp');
+      if (!inp || !inp.value.trim()) return;
+      askLocalAi(inp.value.trim());
+      inp.value = '';
+    }
+
+    // BAB 18: VIRTUAL TRAINING
+    let vtStarted = false, vtScore = 0;
+    function renderBab18() {
+      return `
+        ${chapterHeader('BAB 18', 'Virtual Training (Simulasi Kasus Interaktif)', 'Latihan pengambilan tindakan administratif terhadap informasi kapal yang belum lengkap.')}
+        <div class="glass-card rounded-2xl p-6 space-y-4 text-xs">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="startVtCase()" class="px-4 py-2 rounded-xl bg-emerald-500 text-navy-950 font-bold">▶ MULAI SIMULASI</button>
+            <button onclick="resetVtCase()" class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600 text-white font-bold">↺ ULANGI</button>
+            <button onclick="showVtResult()" class="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold">📊 LIHAT HASIL</button>
+          </div>
+          <div id="vt-stage" class="p-4 rounded-2xl bg-navy-950 border border-slate-800 text-slate-300">
+            Tekan tombol <strong>MULAI SIMULASI</strong> untuk memuat skenario: <em>"Peserta menerima informasi kapal simulasi yang belum lengkap."</em>
+          </div>
+        </div>
+      `;
+    }
+
+    function startVtCase() {
+      vtStarted = true; vtScore = 0;
+      document.getElementById('vt-stage').innerHTML = `
+        <div class="space-y-3">
+          <div class="font-mono text-amber-300">SKENARIO AKTIF: Kapal kargo simulasi muncul di layar tanpa Nama Kapal dan tanpa Pelabuhan Tujuan.</div>
+          <div class="font-bold text-white">Pilih tindakan paling profesional:</div>
+          <button onclick="pickVtOpt(100, 'Tepat! Pencatatan log, klarifikasi resmi ke VTS/Syahbandar, dan pelaporan berjenjang adalah prosedur benar.')" class="w-full text-left p-3 rounded-xl bg-navy-900 hover:bg-navy-800 border border-slate-700">A. Catat di Observation Log, ajukan klarifikasi ke VTS/Syahbandar, dan laporkan ke Perwira Jaga.</button>
+          <button onclick="pickVtOpt(30, 'Kurang tepat! Menyebarkan informasi belum terverifikasi melanggar disiplin keamanan informasi.')" class="w-full text-left p-3 rounded-xl bg-navy-900 hover:bg-navy-800 border border-slate-700">B. Langsung menyimpulkan kapal ilegal dan menyebarkannya ke grup pesan.</button>
+          <div id="vt-fb"></div>
+        </div>
+      `;
+    }
+
+    function pickVtOpt(sc, msg) {
+      vtScore = sc;
+      document.getElementById('vt-fb').innerHTML = `<div class="p-3 rounded-xl ${sc === 100 ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-red-500/15 border-red-400/40 text-red-200'} border"><strong>Skor: ${sc}/100</strong> — ${msg}</div>`;
+    }
+
+    function resetVtCase() { startVtCase(); }
+
+    function showVtResult() {
+      openModal('Hasil Virtual Training (Demo)', `<p>Status Simulasi: <strong>${vtStarted ? 'Selesai Dikerjakan' : 'Belum Dimulai'}</strong></p><p>Skor Terakhir: <strong class="text-cyan-400 text-lg">${vtScore}/100</strong></p>`);
+    }
+
+    // BAB 19: UJIAN, PROGRES & SERTIFIKAT (KUIS 10 SOAL + TIMER DEMO)
+    const FINAL_QUIZ_10 = [
+      { cat: 'Monitoring', q: 'Urutan alur Maritime Situational Awareness (MSA) yang benar adalah:', opts: ['Observation → Information → Verification → Reporting → Response', 'Reporting → Observation → Response', 'Response → Verification → Observation'], ans: 0 },
+      { cat: 'AIS', q: 'MMSI pada sistem AIS terdiri dari berapa digit angka?', opts: ['9 digit', '5 digit', '15 digit'], ans: 0 },
+      { cat: 'Verifikasi', q: 'Apa tujuan utama verifikasi data sebelum pelaporan resmi?', opts: ['Memastikan akurasi fakta dan mencegah keputusan berbasis rumor', 'Memperlama waktu jaga', 'Menghapus catatan lama'], ans: 0 },
+      { cat: 'Anomali', q: 'Jika status AIS "At Anchor" tetapi SOG 12 knot, kondisi ini disebut:', opts: ['Indikasi ketidaksesuaian data yang perlu diklarifikasi', 'Bukti mutlak kejahatan', 'Kondisi normal tanpa catatan'], ans: 0 },
+      { cat: 'Pelaporan', q: 'Ciri laporan pengamatan Puskodal yang berkualitas adalah:', opts: ['Objektif, kronologis, lengkap, dan memisahkan fakta dari asumsi', 'Penuh opini pribadi', 'Tanpa mencantumkan waktu'], ans: 0 },
+      { cat: 'Emergency', q: 'Langkah pertama saat menerima pengaduan darurat maritim adalah:', opts: ['Pastikan keselamatan pelapor', 'Menutup telepon', 'Menunggu hari berikutnya'], ans: 0 },
+      { cat: 'Hukum', q: 'Undang-Undang pokok tentang Pelayaran di Indonesia adalah:', opts: ['UU No. 17 Tahun 2008 beserta perubahannya', 'UU No. 20 Tahun 2003', 'UU No. 1 Tahun 1974'], ans: 0 },
+      { cat: 'Etika', q: 'Bagaimana sikap prajurit terhadap berita kecelakaan kapal di media sosial?', opts: ['Verifikasi ke sumber resmi dan tidak menyebarkan sebelum terkonfirmasi', 'Langsung dibagikan ke publik', 'Menambahkan spekulasi'], ans: 0 },
+      { cat: 'Pengenalan Kapal', q: 'Fungsi umum Kapal Bantu Rumah Sakit dalam referensi publik adalah:', opts: ['Layanan kesehatan dan dukungan evakuasi medis kemanusiaan', 'Mengangkut peti kemas niaga', 'Menarik kapal tanker'], ans: 0 },
+      { cat: 'Keamanan Informasi', q: 'Mengapa peta simulasi pelatihan menggunakan data dummy?', opts: ['Melindungi informasi operasional sensitif demi keamanan negara', 'Agar warna peta lebih cerah', 'Karena internet lambat'], ans: 0 }
+    ];
+    let demoSec = 600;
+
+    function renderBab19() {
+      return `
+        ${chapterHeader('BAB 19', 'Ujian, Progres & Sertifikat (Kuis Evaluasi 10 Soal)', 'Kerjakan kuis 10 soal teracak untuk menghitung skor otomatis dan membuka pratinjau Sertifikat Demo.')}
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div><strong>Timer Demo Ujian:</strong> <span id="demo-exam-clock" class="font-mono text-amber-400 font-bold text-sm ml-1">10:00</span></div>
+            <button onclick="startDemoExamTimer()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold">▶ Jalankan Timer Demo</button>
+          </div>
+
+          <form id="final-ebook-quiz" onsubmit="gradeFinalEbookQuiz(event)" class="space-y-3 text-xs">
+            ${FINAL_QUIZ_10.map((q, i) => {
+              const indexedOpts = q.opts.map((text, idx) => ({ text, origIdx: idx })).sort(() => Math.random() - 0.5);
+              return `
+                <div class="glass-card rounded-2xl p-4">
+                  <div class="text-[10px] font-mono text-cyan-400 mb-1">${q.cat.toUpperCase()}</div>
+                  <div class="font-bold text-white mb-2">${i + 1}. ${q.q}</div>
+                  <div class="space-y-1.5">
+                    ${indexedOpts.map(o => `<label class="flex items-center gap-2 p-2 rounded-lg bg-navy-950 hover:bg-navy-800 cursor-pointer"><input type="radio" name="fq_${i}" value="${o.origIdx}" required class="accent-cyan-400"/> <span>${o.text}</span></label>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-ocean to-emerald-400 text-navy-950 font-extrabold text-sm">Kumpulkan Jawaban & Hitung Nilai</button>
+          </form>
+
+          <div id="final-ebook-quiz-result"></div>
+        </div>
+      `;
+    }
+
+    function startDemoExamTimer() {
+      if (BookState.demoExamTimer) clearInterval(BookState.demoExamTimer);
+      demoSec = 600;
+      BookState.demoExamTimer = setInterval(() => {
+        demoSec--;
+        const el = document.getElementById('demo-exam-clock');
+        if (!el) { clearInterval(BookState.demoExamTimer); return; }
+        el.textContent = String(Math.floor(demoSec / 60)).padStart(2, '0') + ':' + String(demoSec % 60).padStart(2, '0');
+        if (demoSec <= 0) clearInterval(BookState.demoExamTimer);
+      }, 1000);
+      showToast('Timer Demo 10 menit dijalankan.', 'info');
+    }
+
+    function gradeFinalEbookQuiz(e) {
+      e.preventDefault();
+      if (BookState.demoExamTimer) clearInterval(BookState.demoExamTimer);
+      const fd = new FormData(e.target);
+      let ok = 0;
+      FINAL_QUIZ_10.forEach((q, i) => { if (parseInt(fd.get('fq_' + i), 10) === q.ans) ok++; });
+      const score = Math.round((ok / FINAL_QUIZ_10.length) * 100);
+      const pass = score >= 80;
+      document.getElementById('final-ebook-quiz-result').innerHTML = `
+        <div class="glass-card rounded-3xl p-6 text-center space-y-3 border-2 ${pass ? 'border-emerald-400/60' : 'border-amber-400/60'}">
+          <div class="text-xs font-mono ${pass ? 'text-emerald-400' : 'text-amber-300'}">${pass ? 'LULUS EVALUASI BUKU PANDUAN' : 'BELUM MENCAPAI BATAS LULUS (80)'}</div>
+          <div class="text-4xl font-extrabold font-mono text-white">${score} / 100</div>
+          <p class="text-xs text-slate-300">Benar ${ok} dari 10 soal. ${pass ? 'Pratinjau Sertifikat Demo terbuka di bawah ini!' : 'Rekomendasi: Pelajari kembali Bab 8–16 lalu ulangi kuis.'}</p>
+          ${pass ? `
+            <div class="mt-4 p-5 rounded-2xl bg-navy-950 border border-cyan-400/40 text-center space-y-2">
+              <div class="text-[10px] font-mono text-cyan-400">PRATINJAU SERTIFIKAT DEMO • MARITIME WATCH LEARNING</div>
+              <div class="text-lg font-extrabold text-white">SERTIFIKAT KELULUSAN ORIENTASI (DEMO)</div>
+              <div class="text-xs text-slate-300">Nilai Akhir: <strong class="text-emerald-400">${score}</strong> • Status: <strong>KOMPETEN</strong></div>
+              <div class="text-[10px] font-mono text-slate-500">Nomor Demo: MWL-GUIDE-2026-DEMO</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      showToast('Nilai Kuis Evaluasi Anda: ' + score + '/100', pass ? 'success' : 'warning');
+    }
+
+    // BAB 20: PANDUAN INSTRUKTUR, PEMBINA & ADMIN
+    function renderBab20() {
+      return `
+        ${chapterHeader('BAB 20', 'Panduan Instruktur, Pembina & Administrator', 'Pembagian kewenangan pengelolaan pelatihan, pembinaan peserta, dan pemeliharaan sistem.')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="glass-card rounded-2xl p-5 space-y-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold">PERAN INSTRUKTUR & PEMBINA</span>
+            <h3 class="text-base font-bold text-white">Pembinaan & Evaluasi Peserta</h3>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+              <li>Login melalui peran Instruktur Utama / Pembina (contoh struktur pelatihan: Instruktur Utama Letkol Laut (P) Bekti Sutiarso serta Tim Pembina Sertu Eko Rizal, Serda Pdk Zulvikar, dan Serda Pdk Wahyu Khairul Mustofa).</li>
+              <li>Memantau progres belajar dan statistik nilai kelas secara berkala.</li>
+              <li>Mempublikasikan pengumuman jadwal orientasi dan praktik simulator.</li>
+              <li>Mereview dan memberi nilai serta feedback pada laporan 11 elemen peserta.</li>
+              <li>Mengunduh rekap laporan pelatihan kelas (CSV).</li>
+            </ul>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold">PERAN ADMINISTRATOR</span>
+            <h3 class="text-base font-bold text-white">Kendali Penuh Sistem & Keamanan</h3>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+              <li>Mengelola akun pengguna, kelas, dan hak akses berbasis peran (RBAC).</li>
+              <li>Memperbarui bank soal, materi modul, dan skenario simulasi dummy.</li>
+              <li>Memverifikasi dan memperbarui direktori hotline daerah serta referensi JDIH.</li>
+              <li>Memantau audit log aktivitas sistem dan pencadangan data pelatihan.</li>
+              <li>Memastikan kepatuhan sanitasi data (tanpa data operasional sensitif).</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // BAGIAN 21: DEMONSTRASI UTUH 4 HARI (STORYBOARD INTERAKTIF)
+    const STORYBOARD_4DAYS = [
+      { day: 1, title: 'HARI 1 – ORIENTASI', steps: ['Login Akun Pelatihan', 'Mengenal Dashboard Utama', 'Membuka Learning Center', 'Membaca Materi Level 1–3', 'Menyelesaikan Kuis Orientasi'], color: 'text-cyan-300 border-cyan-400/40' },
+      { day: 2, title: 'HARI 2 – MONITORING & SIMULASI', steps: ['Membuka Peta Maritim Simulasi', 'Mengenali Simbol Kapal', 'Inspeksi Panel Informasi Kapal', 'Menjalankan Radar Simulasi', 'Mencatat Observation Log'], color: 'text-sky-300 border-sky-400/40' },
+      { day: 3, title: 'HARI 3 – DARURAT & HUKUM', steps: ['Membuka Emergency Response', 'Simulasi Form Pengaduan Darurat', 'Cek Direktori Hotline 115', 'Mempelajari Hukum Maritim (UU Pelayaran)'], color: 'text-red-300 border-red-400/40' },
+      { day: 4, title: 'HARI 4 – EVALUASI & SERTIFIKASI', steps: ['Mengikuti Ujian Akhir 50 Soal', 'Melihat Hasil & Feedback Otomatis', 'Mengecek Progres 100%', 'Mencetak Sertifikat Digital'], color: 'text-emerald-300 border-emerald-400/40' }
+    ];
+
+    function renderDemo4Hari() {
+      return `
+        ${chapterHeader('STORYBOARD INTERAKTIF', 'Demonstrasi Utuh Penggunaan Aplikasi 4 Hari', 'Pilih hari pelatihan atau tekan "PUTAR SEMUA DEMO" untuk menyaksikan alur animasi penggunaan aplikasi.')}
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="playDayDemo(0)" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-cyan-400/40 text-cyan-300 text-xs font-bold">DEMO HARI 1</button>
+            <button onclick="playDayDemo(1)" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-sky-400/40 text-sky-300 text-xs font-bold">DEMO HARI 2</button>
+            <button onclick="playDayDemo(2)" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-red-400/40 text-red-300 text-xs font-bold">DEMO HARI 3</button>
+            <button onclick="playDayDemo(3)" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-emerald-400/40 text-emerald-300 text-xs font-bold">DEMO HARI 4</button>
+            <button onclick="playAll4Days()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 text-navy-950 text-xs font-extrabold">▶ PUTAR SEMUA DEMO</button>
+          </div>
+          <div id="storyboard-stage" class="glass-card rounded-3xl p-6 min-h-[240px] flex flex-col justify-center">
+            <div class="text-center text-xs text-slate-400">Tekan salah satu tombol DEMO HARI 1–4 atau PUTAR SEMUA DEMO di atas untuk memulai storyboard animasi.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function playDayDemo(dayIdx, onComplete) {
+      if (BookState.demo4DayTimer) {
+        clearInterval(BookState.demo4DayTimer);
+        BookState.demo4DayTimer = null;
+      }
+      const d = STORYBOARD_4DAYS[dayIdx];
+      const stage = document.getElementById('storyboard-stage');
+      if (!d || !stage) return;
+      let stepIdx = 0;
+
+      const renderFrame = () => {
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold font-mono ${d.color.split(' ')[0]}">${d.title}</span>
+              <span class="text-xs font-mono text-slate-400">Tahap ${stepIdx + 1} / ${d.steps.length}</span>
+            </div>
+            <div class="grid grid-cols-1 ${d.steps.length === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2">
+              ${d.steps.map((st, i) => `
+                <div class="p-3 rounded-xl border text-xs transition ${i === stepIdx ? 'bg-cyan-500/20 border-cyan-400 text-white font-bold scale-[1.02]' : (i < stepIdx ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-navy-950 border-slate-800 text-slate-500')}">
+                  <div class="text-[10px] font-mono mb-1">0${i + 1}</div>
+                  <div>${st}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      renderFrame();
+      BookState.demo4DayTimer = setInterval(() => {
+        stepIdx++;
+        if (stepIdx >= d.steps.length) {
+          clearInterval(BookState.demo4DayTimer);
+          BookState.demo4DayTimer = null;
+          if (onComplete) onComplete();
+        } else {
+          renderFrame();
+        }
+      }, 950);
+    }
+
+    function playAll4Days() {
+      let cur = 0;
+      const nextDay = () => {
+        if (cur < STORYBOARD_4DAYS.length) {
+          playDayDemo(cur, () => { cur++; nextDay(); });
+        } else {
+          showToast('Seluruh demonstrasi 4 hari selesai diputar!', 'success');
+        }
+      };
+      nextDay();
+    }
+
+    // GLOSARIUM INTERAKTIF (20 ISTILAH)
+    const GLOSSARY_ITEMS = [
+      { t: 'Puskodal', d: 'Pusat Komando dan Pengendalian yang membantu pimpinan dalam pengamatan, pencatatan, dan pelaporan situasi.' },
+      { t: 'Monitoring', d: 'Pemantauan berkelanjutan terhadap dinamika lalu lintas maritim, informasi kapal, dan laporan masuk.' },
+      { t: 'Maritime Situational Awareness', d: 'Pemahaman menyeluruh atas segala aktivitas dan kondisi di wilayah maritim.' },
+      { t: 'AIS', d: 'Automatic Identification System; sistem pemancar data identitas dan navigasi kapal melalui VHF.' },
+      { t: 'MMSI', d: 'Maritime Mobile Service Identity; nomor identitas unik 9 digit bagi stasiun radio kapal.' },
+      { t: 'IMO', d: 'International Maritime Organization; juga merujuk pada nomor registrasi permanen kapal niaga.' },
+      { t: 'Anomali', d: 'Indikasi ketidaksesuaian atau ketidakwajaran data yang memerlukan verifikasi lebih lanjut.' },
+      { t: 'Verifikasi', d: 'Proses cek silang informasi dengan sumber resmi untuk memastikan kebenaran fakta.' },
+      { t: 'Observasi', d: 'Pengamatan cermat dan objektif terhadap objek atau kejadian maritim.' },
+      { t: 'Pelaporan', d: 'Penyampaian informasi terstruktur secara berjenjang kepada pejabat berwenang.' },
+      { t: 'SAR', d: 'Search and Rescue; operasi pencarian dan pertolongan terhadap musibah di laut maupun darat.' },
+      { t: 'VTS', d: 'Vessel Traffic Service; layanan pemanduan dan pemantauan lalu lintas kapal di wilayah pelayaran.' },
+      { t: 'Syahbandar', d: 'Pejabat pemerintah di pelabuhan yang berwenang mengawasi keselamatan dan keamanan pelayaran.' },
+      { t: 'Polairud', d: 'Kepolisian Perairan dan Udara yang bertugas menjaga keamanan dan penegakan hukum di perairan.' },
+      { t: 'KRI', d: 'Kapal Republik Indonesia; kapal perang milik TNI Angkatan Laut.' },
+      { t: 'Emergency Response', d: 'Prosedur respons cepat dan terkoordinasi terhadap kejadian darurat maritim.' },
+      { t: 'LMS', d: 'Learning Management System; platform digital untuk mengelola materi, kuis, dan progres belajar.' },
+      { t: 'Simulator', d: 'Lingkungan latihan virtual dengan data dummy untuk melatih keterampilan tanpa risiko operasional.' },
+      { t: 'Evaluasi', d: 'Pengukuran tingkat pemahaman dan keterampilan peserta melalui kuis, skenario, dan ujian.' },
+      { t: 'Kompetensi', d: 'Perpaduan pengetahuan, ketelitian, sikap disiplin, dan keterampilan dalam menjalankan tugas jaga.' }
+    ];
+
+    function renderGlosarium() {
+      return `
+        ${chapterHeader('GLOSARIUM INTERAKTIF', 'Kamus 20 Istilah Maritim & Pelatihan', 'Ketik kata kunci untuk menyaring istilah secara langsung.')}
+        <div class="space-y-4">
+          <input id="glos-search" oninput="filterGlossary(this.value)" type="search" placeholder="Cari istilah (mis. AIS, MMSI, VTS, SAR)..." class="w-full px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"/>
+          <div id="glos-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            ${GLOSSARY_ITEMS.map(g => `<div class="glass-card rounded-2xl p-4"><div class="font-bold text-cyan-300 mb-1">${g.t}</div><div class="text-slate-300">${g.d}</div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function filterGlossary(q) {
+      const low = q.toLowerCase();
+      const box = document.getElementById('glos-list');
+      if (!box) return;
+      const filtered = GLOSSARY_ITEMS.filter(g => g.t.toLowerCase().includes(low) || g.d.toLowerCase().includes(low));
+      box.innerHTML = filtered.length
+        ? filtered.map(g => `<div class="glass-card rounded-2xl p-4"><div class="font-bold text-cyan-300 mb-1">${g.t}</div><div class="text-slate-300">${g.d}</div></div>`).join('')
+        : `<div class="col-span-2 text-center text-slate-400 py-6">Istilah tidak ditemukan.</div>`;
+    }
+
+    // PENUTUP & LAMPIRAN
+    function renderPenutup() {
+      return `
+        ${chapterHeader('PENUTUP & LAMPIRAN', 'Penutup & Daftar Periksa Kesiapan Prajurit', 'Komitmen penerapan SOP, etika, dan keamanan informasi pascapelatihan.')}
+        <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <p>Buku Panduan Digital dan aplikasi <strong>MARITIME WATCH LEARNING – PUSKODAL KOARMADA I</strong> merupakan sarana pembelajaran strategis untuk membekali prajurit baru dengan dasar pengamatan maritim, pencatatan kronologis, verifikasi data, serta pelaporan yang akurat.</p>
+            <p>Dalam pelaksanaan tugas sesungguhnya di satuan kerja, setiap prajurit tetap wajib berpedoman pada <strong>Standar Operasional Prosedur (SOP)</strong> yang berlaku, arahan atasan langsung, batas kewenangan, serta disiplin ketat terhadap keamanan informasi.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 text-xs space-y-2">
+            <div class="font-mono text-cyan-400 font-bold mb-2">LAMPIRAN – CHECKLIST ORIENTASI PRAJURIT BARU</div>
+            <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-400"/> Memahami 10 Level LMS dan alur Maritime Situational Awareness.</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-400"/> Mampu membaca parameter dasar AIS dan mengenali indikasi anomali.</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-400"/> Mampu menyusun laporan objektif tanpa spekulasi.</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-400"/> Menghafal langkah awal pengaduan darurat & nomor nasional BASARNAS 115.</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-400"/> Lulus Evaluasi Akhir dengan nilai minimal 80.</label>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSectionHtml(id) {
+      switch (id) {
+        case 'toc': return renderToc();
+        case 'bab-1': return renderBab1();
+        case 'bab-2': return renderBab2();
+        case 'bab-3': return renderBab3();
+        case 'bab-4': return renderBab4();
+        case 'bab-5': return renderBab5();
+        case 'bab-6': return renderBab6();
+        case 'bab-7': return renderBab7();
+        case 'bab-8': return renderBab8();
+        case 'bab-9': return renderBab9();
+        case 'bab-10': return renderBab10();
+        case 'bab-11': return renderBab11();
+        case 'bab-12': return renderBab12();
+        case 'bab-13': return renderBab13();
+        case 'bab-14': return renderBab14();
+        case 'bab-15': return renderBab15();
+        case 'bab-16': return renderBab16();
+        case 'bab-17': return renderBab17();
+        case 'bab-18': return renderBab18();
+        case 'bab-19': return renderBab19();
+        case 'bab-20': return renderBab20();
+        case 'demo-4hari': return renderDemo4Hari();
+        case 'glosarium': return renderGlosarium();
+        case 'penutup': return renderPenutup();
+        default: return renderToc();
+      }
+    }
+
+    // =====================================================================
+    // 5. NAVIGATION, COVER OPENING, MODES & SIDEBAR ENGINE
+    // =====================================================================
+    function clearActiveTimers() {
+      pauseBookRadar();
+      if (BookState.demo4DayTimer) { clearInterval(BookState.demo4DayTimer); BookState.demo4DayTimer = null; }
+      if (BookState.loginDemoTimer) { clearTimeout(BookState.loginDemoTimer); BookState.loginDemoTimer = null; }
+      if (BookState.demoExamTimer) { clearInterval(BookState.demoExamTimer); BookState.demoExamTimer = null; }
+    }
+
+    function openBook(targetId) {
+      const dest = targetId || 'bab-1';
+      const cover = document.getElementById('book-cover');
+      const loader = document.getElementById('loading-overlay');
+      const shell = document.getElementById('book-shell');
+
+      if (BookState.reduceMotion) {
+        cover.classList.add('hidden');
+        shell.classList.remove('hidden');
+        openSection(dest);
+        return;
+      }
+
+      cover.classList.add('cover-exit');
+      setTimeout(() => {
+        cover.classList.add('hidden');
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          loader.classList.remove('flex');
+          shell.classList.remove('hidden');
+          openSection(dest);
+        }, 420);
+      }, 340);
+    }
+
+    function backToCover() {
+      clearActiveTimers();
+      switchBookMode('reading');
+      const cover = document.getElementById('book-cover');
+      const shell = document.getElementById('book-shell');
+      shell.classList.add('hidden');
+      cover.classList.remove('hidden', 'cover-exit');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar(show) {
+      const sb = document.getElementById('book-sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function renderSidebarList() {
+      const nav = document.getElementById('sidebar-toc-list');
+      if (!nav) return;
+      const list = BookState.sidebarFilter === 'bookmarked'
+        ? BOOK_SECTIONS.filter(s => BookState.bookmarks.includes(s.id))
+        : BOOK_SECTIONS;
+
+      document.getElementById('bm-count').textContent = BookState.bookmarks.length;
+
+      if (!list.length) {
+        nav.innerHTML = `<div class="p-4 text-center text-slate-500 text-xs">Belum ada bab yang ditandai bookmark.</div>`;
+        return;
+      }
+
+      nav.innerHTML = list.map(s => {
+        const active = s.id === BookState.currentId;
+        const read = BookState.readIds.includes(s.id);
+        return `
+          <button onclick="openSection('${s.id}')" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition ${active ? 'bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold' : 'text-slate-300 hover:bg-navy-800'}">
+            <span class="truncate"><span class="mr-1.5">${s.icon}</span><span class="font-mono text-[10px] text-cyan-400 mr-1">${s.num}</span>${s.title}</span>
+            ${read ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setSidebarFilter(f) {
+      BookState.sidebarFilter = f;
+      document.getElementById('filter-all-btn').className = f === 'all' ? 'flex-1 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold' : 'flex-1 py-1.5 rounded-lg bg-navy-800 text-slate-400 hover:text-white';
+      document.getElementById('filter-bm-btn').className = f === 'bookmarked' ? 'flex-1 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold' : 'flex-1 py-1.5 rounded-lg bg-navy-800 text-slate-400 hover:text-white';
+      renderSidebarList();
+    }
+
+    function updateProgressUI() {
+      const pct = Math.round((BookState.readIds.length / BOOK_SECTIONS.length) * 100);
+      document.getElementById('sidebar-progress-text').textContent = pct + '%';
+      document.getElementById('sidebar-progress-bar').style.width = pct + '%';
+    }
+
+    function openSection(id, skipScroll) {
+      clearActiveTimers();
+      const sec = BOOK_SECTIONS.find(s => s.id === id) || BOOK_SECTIONS[0];
+      BookState.currentId = sec.id;
+      if (!BookState.readIds.includes(sec.id)) {
+        BookState.readIds.push(sec.id);
+        saveBookProgress();
+      }
+
+      document.getElementById('topbar-chapter-label').textContent = sec.num;
+      document.getElementById('topbar-chapter-title').textContent = sec.title;
+
+      const vp = document.getElementById('chapter-viewport');
+      vp.classList.remove('chapter-enter');
+      void vp.offsetWidth;
+      vp.innerHTML = getSectionHtml(sec.id);
+      if (!BookState.reduceMotion) vp.classList.add('chapter-enter');
+
+      const idx = BOOK_SECTIONS.findIndex(s => s.id === sec.id);
+      document.getElementById('page-indicator').textContent = `Halaman ${idx + 1} / ${BOOK_SECTIONS.length}`;
+      document.getElementById('btn-prev-sec').disabled = idx <= 0;
+      document.getElementById('btn-next-sec').disabled = idx >= BOOK_SECTIONS.length - 1;
+
+      const bmBtn = document.getElementById('bookmark-btn');
+      const isBm = BookState.bookmarks.includes(sec.id);
+      bmBtn.textContent = isBm ? '★ Bookmarked' : '☆ Bookmark';
+
+      updateProgressUI();
+      renderSidebarList();
+      toggleSidebar(false);
+
+      if (sec.id === 'bab-9') {
+        setTimeout(() => { drawBookRadarFrame(); startBookRadar(); }, 60);
+      }
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: BookState.reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    function goPrevSection() {
+      const idx = BOOK_SECTIONS.findIndex(s => s.id === BookState.currentId);
+      if (idx > 0) openSection(BOOK_SECTIONS[idx - 1].id);
+    }
+
+    function goNextSection() {
+      const idx = BOOK_SECTIONS.findIndex(s => s.id === BookState.currentId);
+      if (idx < BOOK_SECTIONS.length - 1) openSection(BOOK_SECTIONS[idx + 1].id);
+    }
+
+    function toggleBookmarkCurrent() {
+      const id = BookState.currentId;
+      const idx = BookState.bookmarks.indexOf(id);
+      if (idx >= 0) {
+        BookState.bookmarks.splice(idx, 1);
+        showToast('Bookmark dihapus.', 'info');
+      } else {
+        BookState.bookmarks.push(id);
+        showToast('Bab ditambahkan ke Bookmark.', 'success');
+      }
+      saveBookProgress();
+      document.getElementById('bookmark-btn').textContent = BookState.bookmarks.includes(id) ? '★ Bookmarked' : '☆ Bookmark';
+      renderSidebarList();
+    }
+
+    function toggleReduceMotion() {
+      BookState.reduceMotion = !BookState.reduceMotion;
+      document.body.classList.toggle('reduce-motion', BookState.reduceMotion);
+      const coverBtn = document.getElementById('cover-anim-btn');
+      const topBtn = document.getElementById('topbar-anim-btn');
+      if (coverBtn) coverBtn.textContent = BookState.reduceMotion ? 'Aktifkan Animasi' : 'Matikan Animasi (Reduce Motion)';
+      if (topBtn) topBtn.textContent = BookState.reduceMotion ? 'Animasi: OFF' : 'Animasi: ON';
+      showToast(BookState.reduceMotion ? 'Mode Reduce Animation aktif.' : 'Animasi diaktifkan kembali.', 'info');
+    }
+
+    function switchBookMode(mode) {
+      BookState.mode = mode;
+      const sel = document.getElementById('mode-selector');
+      if (sel) sel.value = mode;
+      document.body.classList.toggle('presentation-mode', mode === 'presentation');
+      document.getElementById('presentation-bar').classList.toggle('hidden', mode !== 'presentation');
+
+      if (mode === 'demo') openSection('demo-4hari');
+      else if (mode === 'simulation') openSection('bab-8');
+      else if (mode === 'print') triggerPrintBook();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function handleBookSearch(query) {
+      const box = document.getElementById('search-results-box');
+      const q = query.trim().toLowerCase();
+      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const hits = BOOK_SECTIONS.filter(s =>
+        s.title.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q) || s.keywords.toLowerCase().includes(q)
+      );
+      box.classList.remove('hidden');
+      box.innerHTML = hits.length
+        ? hits.map(h => `<button onclick="openSection('${h.id}')" class="w-full text-left p-2 rounded-lg bg-navy-800 hover:bg-cyan-500/20 text-[11px] text-cyan-200 block"><strong>${h.num}:</strong> ${h.title}</button>`).join('')
+        : `<div class="p-2 text-[11px] text-slate-500">Tidak ditemukan hasil untuk "${escapeHtml(query)}".</div>`;
+    }
+
+    function triggerPrintBook() {
+      const container = document.getElementById('print-all-container');
+      const sanitizePrintHtml = (html) => html.replace(/\sid="[^"]*"/g, '');
+      container.innerHTML = `
+        <div style="text-align:center; padding: 60px 20px; border: 2px solid #0f172a; border-radius: 12px;">
+          <div style="font-family:monospace; font-size:11pt; letter-spacing:2px;">BUKU PANDUAN DIGITAL INTERAKTIF</div>
+          <h1 style="font-size:22pt; margin:16px 0 8px;">BUKU PANDUAN PENGGUNAAN APLIKASI<br/>MARITIME WATCH LEARNING</h1>
+          <h2 style="font-size:15pt; margin:0 0 16px;">PUSKODAL KOARMADA I</h2>
+          <p style="font-style:italic;">Panduan Digital Pembelajaran, Simulasi Monitoring Maritim, Pengaduan Darurat, Hukum Maritim dan Evaluasi Kompetensi Prajurit.</p>
+          <p style="font-weight:bold; margin-top:24px;">"Cermat Mengamati, Cepat Melaporkan, Tepat Bertindak."</p>
+        </div>
+        ${BOOK_SECTIONS.map(sec => `
+          <div class="print-page-break">
+            <h2 style="border-bottom:2px solid #0f172a; padding-bottom:4px;">${sec.num} – ${sec.title}</h2>
+            <p><em>${sec.summary}</em></p>
+            <div class="print-box">${sanitizePrintHtml(getSectionHtml(sec.id))}</div>
+          </div>
+        `).join('')}
+      `;
+      window.print();
+    }
+
+    window.addEventListener('afterprint', () => {
+      const container = document.getElementById('print-all-container');
+      if (container) container.innerHTML = '';
+    });
+
+    // Keyboard Navigation for Presentation Mode
+    window.addEventListener('keydown', (e) => {
+      if (BookState.mode === 'presentation') {
+        if (e.key === 'ArrowRight') goNextSection();
+        if (e.key === 'ArrowLeft') goPrevSection();
+      }
+    });
+
+    // Initialize on Window Load
+    window.onload = function() {
+      loadBookProgress();
+      updateProgressUI();
+      renderSidebarList();
+    };
+  </script>
+</body>
+</html>
